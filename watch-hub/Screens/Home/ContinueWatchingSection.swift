@@ -45,18 +45,7 @@ struct WatchlistMiniCard: View {
     }
 
     private var posterArea: some View {
-        ZStack {
-            LinearGradient(
-                colors: colorForType(item.mediaType),
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .frame(height: 100)
-
-            Image(systemName: item.mediaType.icon)
-                .font(.title3)
-                .foregroundStyle(.white.opacity(0.6))
-        }
+        PosterImageView(url: item.posterURL, mediaType: item.mediaType, width: 130, height: 100)
     }
 
     private var infoArea: some View {

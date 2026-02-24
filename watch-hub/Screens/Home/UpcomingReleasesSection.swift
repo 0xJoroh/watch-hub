@@ -57,23 +57,7 @@ struct UpcomingCard: View {
     }
 
     private var posterPlaceholder: some View {
-        ZStack {
-            LinearGradient(
-                colors: colorForType(item.mediaType),
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            VStack(spacing: 6) {
-                Image(systemName: item.mediaType.icon)
-                    .font(.title2)
-                    .foregroundStyle(.white.opacity(0.7))
-                Text(item.title)
-                    .font(.caption2).bold()
-                    .foregroundStyle(.white.opacity(0.8))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 8)
-            }
-        }
+        PosterImageView(url: item.posterURL, mediaType: item.mediaType, width: 150, height: 200)
     }
 
     private var bookmarkButton: some View {

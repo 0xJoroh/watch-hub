@@ -58,13 +58,8 @@ struct TrendingRow: View {
     }
 
     private var posterThumb: some View {
-        RoundedRectangle(cornerRadius: AppTheme.smallCornerRadius)
-            .fill(gradientForType(item.mediaType))
-            .frame(width: 50, height: 65)
-            .overlay {
-                Image(systemName: item.mediaType.icon)
-                    .foregroundStyle(.white.opacity(0.7))
-            }
+        PosterImageView(url: item.posterURL, mediaType: item.mediaType, width: 50, height: 65)
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.smallCornerRadius))
     }
 
     private var infoColumn: some View {
@@ -100,14 +95,5 @@ struct TrendingRow: View {
         }
     }
 
-    private func gradientForType(_ type: MediaType) -> LinearGradient {
-        switch type {
-        case .movie:
-            return LinearGradient(colors: [Color(red: 0.6, green: 0.3, blue: 0.7), Color(red: 0.4, green: 0.2, blue: 0.55)], startPoint: .top, endPoint: .bottom)
-        case .tvShow:
-            return LinearGradient(colors: [Color(red: 0.2, green: 0.4, blue: 0.7), Color(red: 0.1, green: 0.25, blue: 0.5)], startPoint: .top, endPoint: .bottom)
-        case .anime:
-            return LinearGradient(colors: [Color(red: 0.8, green: 0.3, blue: 0.45), Color(red: 0.6, green: 0.15, blue: 0.35)], startPoint: .top, endPoint: .bottom)
-        }
-    }
+
 }

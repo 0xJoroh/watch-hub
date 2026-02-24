@@ -35,11 +35,21 @@ struct HeroCard: View {
     }
 
     private var heroBackground: some View {
-        LinearGradient(
-            colors: gradientColors(for: item.mediaType),
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+        Group {
+            if let urlStr = item.backdropURL ?? item.posterURL, let imgURL = URL(string: urlStr) {
+                AsyncImage(url: imgURL) { phase in
+                    switch phase {
+                    case .success(let img): img.resizable().scaledToFill()
+                    default:
+                        LinearGradient(colors: gradientColors(for: item.mediaType),
+                                       startPoint: .topLeading, endPoint: .bottomTrailing)
+                    }
+                }
+            } else {
+                LinearGradient(colors: gradientColors(for: item.mediaType),
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        }
     }
 
     private var heroOverlay: some View {

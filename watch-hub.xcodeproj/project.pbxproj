@@ -13,6 +13,7 @@
 		1AD0A3A6244FE79FEF5BA475 /* SplashScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E530B9F71B31989E7152812 /* SplashScreen.swift */; };
 		203B608ECE59EBB1F220AA0F /* SearchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE3518A6040B175E9A1E95E7 /* SearchScreen.swift */; };
 		2594DBF41AE8991CC9C19EBF /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 577950055DBDB6C8F2350129 /* SettingsScreen.swift */; };
+		26D9AF8932C74F31D4E88DFF /* SearchSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C7FCB17EA29DE5967FF2E08 /* SearchSheetView.swift */; };
 		2B1A7E7772CCC6C2F733670A /* MediaListScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD185AE93FAA40595C59FF7B /* MediaListScreen.swift */; };
 		368BE7D1FA1EC898928B46B9 /* ContinueWatchingSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06612CA49EC6831F4C7B58E9 /* ContinueWatchingSection.swift */; };
 		3A7807B150A4A7C9154D021E /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9D5B508F9FB5D69D88A8FE7 /* MainTabView.swift */; };
@@ -63,6 +64,7 @@
 		7D01B53C5CB6B543FF029C44 /* SupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseService.swift; sourceTree = "<group>"; };
 		82B0043DD59D17683B11F086 /* watch-hub.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "watch-hub.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		91930D5A5E44B24A9075401F /* TMDBService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TMDBService.swift; sourceTree = "<group>"; };
+		9C7FCB17EA29DE5967FF2E08 /* SearchSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSheetView.swift; sourceTree = "<group>"; };
 		9E7A12F97FD0170F2743E6A1 /* DetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailScreen.swift; sourceTree = "<group>"; };
 		A8FE812DE499BBF92506D7BA /* DetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailViewModel.swift; sourceTree = "<group>"; };
 		A99935268762AEF30DB9E9E3 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -145,6 +147,7 @@
 			isa = PBXGroup;
 			children = (
 				BE3518A6040B175E9A1E95E7 /* SearchScreen.swift */,
+				9C7FCB17EA29DE5967FF2E08 /* SearchSheetView.swift */,
 			);
 			path = Search;
 			sourceTree = "<group>";
@@ -367,6 +370,7 @@
 				5D4025EC4DBD328C743995ED /* PosterImageView.swift in Sources */,
 				F5D8DFC12CC899CD6EC62E08 /* SampleData.swift in Sources */,
 				203B608ECE59EBB1F220AA0F /* SearchScreen.swift in Sources */,
+				26D9AF8932C74F31D4E88DFF /* SearchSheetView.swift in Sources */,
 				2594DBF41AE8991CC9C19EBF /* SettingsScreen.swift in Sources */,
 				0EEE9FC64390341864532AC7 /* SignInScreen.swift in Sources */,
 				1AD0A3A6244FE79FEF5BA475 /* SplashScreen.swift in Sources */,

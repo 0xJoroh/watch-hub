@@ -14,7 +14,9 @@ struct DetailInfoBar: View {
         }
     }
 
-    private struct Chip { let icon: String; let label: String; let value: String }
+    private struct Chip: Equatable {
+        let icon: String; let label: String; let value: String
+    }
 
     private var chips: [Chip] {
         var result: [Chip] = []
@@ -30,8 +32,12 @@ struct DetailInfoBar: View {
         if let eps = detail.numberOfEpisodes {
             result.append(.init(icon: "list.number", label: "Episodes", value: "\(eps)"))
         }
-        for genre in detail.genres.prefix(3) {
-            result.append(.init(icon: "tag", label: "Genre", value: genre))
+        // Deduplicate genres
+        var seen = Set<String>()
+        for genre in detail.genres {
+            if seen.insert(genre).inserted {
+                result.append(.init(icon: "tag", label: "Genre", value: genre))
+            }
         }
         return result
     }

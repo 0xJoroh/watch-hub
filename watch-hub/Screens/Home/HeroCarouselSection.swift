@@ -14,7 +14,7 @@ struct HeroCarouselSection: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 420)
+            .frame(height: 440)
 
             PillPageIndicator(count: min(items.count, 5), current: currentIndex)
         }
@@ -27,19 +27,18 @@ struct HeroCard: View {
 
     var body: some View {
         NavigationLink(destination: DetailScreen(item: item)) {
-            GeometryReader { geo in
-                ZStack(alignment: .bottom) {
-                    heroBackground
-                    gradientOverlay
-                    cardContent
-                }
-                .frame(width: geo.size.width, height: geo.size.height)
-                .clipShape(RoundedRectangle(cornerRadius: 24))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 24)
-                        .stroke(Color.white.opacity(0.10), lineWidth: 0.8)
-                )
+            ZStack(alignment: .bottomLeading) {
+                heroBackground
+                gradientOverlay
+                cardContent
             }
+            .frame(maxWidth: .infinity)
+            .frame(height: 420)
+            .clipShape(RoundedRectangle(cornerRadius: 24))
+            .overlay(
+                RoundedRectangle(cornerRadius: 24)
+                    .stroke(Color.white.opacity(0.10), lineWidth: 0.8)
+            )
         }
         .buttonStyle(.plain)
     }
@@ -89,13 +88,14 @@ struct HeroCard: View {
         VStack(alignment: .leading, spacing: 10) {
             typeBadgeRow
             Text(item.title)
-                .font(.system(size: 26, weight: .black))
+                .font(.system(size: 24, weight: .black))
                 .foregroundStyle(.white)
                 .lineLimit(2)
             metaRow
             watchNowButton
         }
-        .padding(22)
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var typeBadgeRow: some View {
@@ -103,8 +103,7 @@ struct HeroCard: View {
             Label(item.mediaType.displayName.uppercased(), systemImage: item.mediaType.icon)
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(.white)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 5)
+                .padding(.horizontal, 9).padding(.vertical, 5)
                 .background(.ultraThinMaterial, in: Capsule())
             Spacer()
             if item.rating > 0 {
@@ -120,19 +119,16 @@ struct HeroCard: View {
 
     private var metaRow: some View {
         HStack(spacing: 8) {
-            if !item.genres.isEmpty {
-                ForEach(item.genres.prefix(2), id: \.self) { g in
-                    Text(g)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Color.accentGold)
-                        .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(Color.accentGold.opacity(0.15), in: Capsule())
-                }
+            ForEach(item.genres.prefix(2), id: \.self) { g in
+                Text(g)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Color.accentGold)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Color.accentGold.opacity(0.15), in: Capsule())
             }
             Spacer()
             Text(item.releaseYear)
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.6))
+                .font(.caption).foregroundStyle(.white.opacity(0.6))
         }
     }
 
@@ -143,10 +139,8 @@ struct HeroCard: View {
                 .font(.subheadline.weight(.bold))
         }
         .foregroundStyle(.black)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 11)
+        .padding(.horizontal, 20).padding(.vertical, 11)
         .background(LinearGradient.warmGlow, in: Capsule())
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func gradientColors(for type: MediaType) -> [Color] {

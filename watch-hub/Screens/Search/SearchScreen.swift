@@ -3,120 +3,44 @@ import SwiftUI
 struct SearchScreen: View {
     @EnvironmentObject var store: WatchlistStore
     @EnvironmentObject var mediaVM: MediaViewModel
-    @State private var searchText = ""
-    @FocusState private var focused: Bool
+    @State private var showSearch = false
 
     var body: some View {
         ZStack(alignment: .top) {
-            darkBG
+            Color(red: 0.05, green: 0.05, blue: 0.10).ignoresSafeArea()
             VStack(spacing: 0) {
-                searchHeader
-                searchBody
+                exploreHeader
+                GenreBrowseView()
             }
         }
         .ignoresSafeArea(edges: .top)
-    }
-
-    private var darkBG: some View {
-        Color(red: 0.05, green: 0.05, blue: 0.10).ignoresSafeArea()
-    }
-
-    @ViewBuilder
-    private var searchBody: some View {
-        if searchText.isEmpty {
-            GenreBrowseView()
-        } else if mediaVM.isLoadingSearch {
-            loadingView
-        } else if mediaVM.searchResults.isEmpty {
-            noResults
-        } else {
-            resultsList
+        .sheet(isPresented: $showSearch) {
+            SearchSheetView()
+                .environmentObject(store)
+                .environmentObject(mediaVM)
         }
     }
 
-    // MARK: - Header
-    private var searchHeader: some View {
-        VStack(alignment: .leading, spacing: 14) {
+    private var exploreHeader: some View {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("Explore")
                     .font(.system(size: 30, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
+                Button { showSearch = true } label: {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 36, height: 36)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
             }
             .padding(.top, 60)
-
-            searchBar
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 14)
-        .background(.ultraThinMaterial.opacity(0.95))
-    }
-
-    private var searchBar: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 10) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(focused ? Color.accentCyan : Color.subtitleGray)
-                TextField("Movies, shows, anime…", text: $searchText)
-                    .foregroundStyle(.white)
-                    .tint(Color.accentCyan)
-                    .focused($focused)
-                    .submitLabel(.search)
-                    .onChange(of: searchText) { _, q in mediaVM.search(query: q) }
-                if !searchText.isEmpty {
-                    Button { searchText = "" } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(Color.subtitleGray)
-                    }
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .stroke(focused ? Color.accentCyan.opacity(0.5) : Color.white.opacity(0.08), lineWidth: 1)
-            )
-
-            if focused {
-                Button("Cancel") {
-                    focused = false
-                    searchText = ""
-                }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Color.accentCyan)
-                .transition(.move(edge: .trailing).combined(with: .opacity))
-            }
-        }
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: focused)
-    }
-
-    private var loadingView: some View {
-        VStack { Spacer(); ProgressView().tint(Color.accentCyan); Spacer() }
-    }
-
-    private var noResults: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            Image(systemName: "film.slash")
-                .font(.system(size: 52)).foregroundStyle(Color.subtitleGray)
-            Text("No results for \"\(searchText)\"")
-                .font(.subheadline).foregroundStyle(Color.subtitleGray)
-            Spacer()
-        }
-    }
-
-    private var resultsList: some View {
-        ScrollView {
-            LazyVStack(spacing: 10) {
-                ForEach(mediaVM.searchResults) { item in
-                    SearchResultRow(item: item)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-            .padding(.bottom, 100)
-        }
+        .background(Color(red: 0.05, green: 0.05, blue: 0.10))
     }
 }
 
@@ -136,7 +60,6 @@ struct GenreBrowseView: View {
         }
         .task {
             await mediaVM.loadGenres()
-            // Auto-load "All" popular content on first load
             if mediaVM.genreResults.isEmpty && mediaVM.selectedGenreId == nil {
                 await mediaVM.loadPopular(type: mediaVM.discoverTab)
             }
@@ -228,24 +151,17 @@ struct GenreBrowseView: View {
     private var emptyPromo: some View {
         VStack(spacing: 18) {
             ZStack {
-                Circle()
-                    .fill(LinearGradient.warmGlow.opacity(0.15))
-                    .frame(width: 90, height: 90)
+                Circle().fill(LinearGradient.warmGlow.opacity(0.15)).frame(width: 90, height: 90)
                 Image(systemName: "sparkles")
-                    .font(.system(size: 38))
-                    .foregroundStyle(LinearGradient.warmGlow)
+                    .font(.system(size: 38)).foregroundStyle(LinearGradient.warmGlow)
             }
             .padding(.top, 30)
-            Text("No results found")
-                .font(.title3.weight(.black))
-                .foregroundStyle(.white)
+            Text("No results found").font(.title3.weight(.black)).foregroundStyle(.white)
             Text("Try selecting a different genre\nor switching categories.")
-                .font(.subheadline)
-                .foregroundStyle(Color.subtitleGray)
+                .font(.subheadline).foregroundStyle(Color.subtitleGray)
                 .multilineTextAlignment(.center)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 40)
+        .frame(maxWidth: .infinity).padding(.horizontal, 40)
     }
 
     private func iconForGenre(_ name: String) -> String {
@@ -335,10 +251,8 @@ struct GlassGenreCard: View {
 
     private var infoFooter: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(item.title)
-                .font(.caption.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
-            Text(item.releaseYear)
-                .font(.caption2).foregroundStyle(Color.subtitleGray)
+            Text(item.title).font(.caption.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
+            Text(item.releaseYear).font(.caption2).foregroundStyle(Color.subtitleGray)
         }
         .padding(.horizontal, 10).padding(.vertical, 9)
     }
@@ -350,18 +264,15 @@ struct SearchResultRow: View {
     @EnvironmentObject var store: WatchlistStore
 
     var body: some View {
-        NavigationLink(destination: DetailScreen(item: item)) {
-            HStack(spacing: 14) {
-                PosterImageView(url: item.posterURL, mediaType: item.mediaType, width: 54, height: 72)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                infoCol
-                Spacer()
-                bookmarkBtn
-            }
-            .padding(14)
-            .glassCard()
+        HStack(spacing: 14) {
+            PosterImageView(url: item.posterURL, mediaType: item.mediaType, width: 54, height: 72)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            infoCol
+            Spacer()
+            bookmarkBtn
         }
-        .buttonStyle(.plain)
+        .padding(14)
+        .glassCard()
     }
 
     private var infoCol: some View {

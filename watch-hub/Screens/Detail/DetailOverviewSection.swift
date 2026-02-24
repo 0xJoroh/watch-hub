@@ -34,5 +34,6 @@ struct DetailOverviewSection: View {
                 .foregroundStyle(Color.accentCyan)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

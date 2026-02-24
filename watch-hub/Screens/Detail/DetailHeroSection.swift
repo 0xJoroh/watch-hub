@@ -15,16 +15,18 @@ struct DetailHeroSection: View {
             bottomContent
         }
         .frame(height: 420)
+        .frame(maxWidth: .infinity)
+        .clipped()
     }
 
-    // MARK: - Backdrop
     private var backdropImage: some View {
         Group {
             let urlStr = item.backdropURL ?? item.posterURL ?? ""
             if let url = URL(string: urlStr) {
                 AsyncImage(url: url) { phase in
-                    if case .success(let img) = phase { img.resizable().scaledToFill() }
-                    else { fallbackGradient }
+                    if case .success(let img) = phase {
+                        img.resizable().scaledToFill()
+                    } else { fallbackGradient }
                 }
             } else { fallbackGradient }
         }
@@ -54,7 +56,6 @@ struct DetailHeroSection: View {
         }
     }
 
-    // MARK: - Content
     private var bottomContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             typeBadge
@@ -73,6 +74,7 @@ struct DetailHeroSection: View {
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var typeBadge: some View {
@@ -84,23 +86,21 @@ struct DetailHeroSection: View {
     }
 
     private var metaRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                if item.rating > 0 {
-                    HStack(spacing: 4) {
-                        Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption)
-                        Text(item.formattedRating).font(.subheadline.weight(.bold)).foregroundStyle(.white)
-                    }
+        HStack(spacing: 10) {
+            if item.rating > 0 {
+                HStack(spacing: 4) {
+                    Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption)
+                    Text(item.formattedRating).font(.subheadline.weight(.bold)).foregroundStyle(.white)
                 }
-                if let r = detail.runtimeFormatted, !r.isEmpty {
-                    metaPill(r)
-                }
-                if let s = detail.numberOfSeasons {
-                    metaPill("\(s) Season\(s == 1 ? "" : "s")")
-                }
-                if !detail.status.isEmpty {
-                    statusBadge(detail.status)
-                }
+            }
+            if let r = detail.runtimeFormatted, !r.isEmpty {
+                metaPill(r)
+            }
+            if let s = detail.numberOfSeasons {
+                metaPill("\(s) Season\(s == 1 ? "" : "s")")
+            }
+            if !detail.status.isEmpty {
+                statusBadge(detail.status)
             }
         }
     }
@@ -114,15 +114,7 @@ struct DetailHeroSection: View {
     }
 
     private func statusBadge(_ status: String) -> some View {
-        let (color, icon): (Color, String) = {
-            switch status {
-            case "Returning Series": return (.green, "arrow.clockwise")
-            case "Ended", "Canceled": return (.red, "xmark.circle")
-            case "In Production", "Post Production": return (.orange, "wrench")
-            case "Released": return (Color.accentCyan, "checkmark.circle")
-            default: return (.gray, "circle")
-            }
-        }()
+        let (color, icon) = statusInfo(status)
         return Label(status, systemImage: icon)
             .font(.caption2.weight(.bold))
             .foregroundStyle(color)
@@ -130,7 +122,16 @@ struct DetailHeroSection: View {
             .background(color.opacity(0.18), in: Capsule())
     }
 
-    // MARK: - Action Buttons
+    private func statusInfo(_ status: String) -> (Color, String) {
+        switch status {
+        case "Returning Series": return (.green, "arrow.clockwise")
+        case "Ended", "Canceled": return (.red, "xmark.circle")
+        case "In Production", "Post Production": return (.orange, "wrench")
+        case "Released": return (Color.accentCyan, "checkmark.circle")
+        default: return (.gray, "circle")
+        }
+    }
+
     private var actionButtons: some View {
         HStack(spacing: 10) {
             watchlistButton
@@ -143,9 +144,14 @@ struct DetailHeroSection: View {
             Label(inWatchlist ? "Saved" : "Add to Watchlist",
                   systemImage: inWatchlist ? "checkmark" : "plus")
                 .font(.subheadline.weight(.bold))
-                .foregroundStyle(.black)
+                .foregroundStyle(inWatchlist ? .white : .black)
                 .padding(.horizontal, 18).padding(.vertical, 11)
-                .background(inWatchlist ? LinearGradient.purpleCyan : LinearGradient(colors: [Color.white], startPoint: .top, endPoint: .bottom), in: Capsule())
+                .background(
+                    inWatchlist
+                    ? AnyShapeStyle(.ultraThinMaterial)
+                    : AnyShapeStyle(Color.white),
+                    in: Capsule()
+                )
         }
     }
 
@@ -158,7 +164,6 @@ struct DetailHeroSection: View {
                 .foregroundStyle(notifOn ? .yellow : .white.opacity(0.7))
                 .padding(11)
                 .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 0.8))
         }
     }
 

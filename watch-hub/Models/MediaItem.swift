@@ -117,6 +117,11 @@ struct MediaItem: Identifiable, Codable, Hashable {
         String(format: "%.1f", rating)
     }
 
+    var releaseYear: String {
+        guard let releaseDate, releaseDate.count >= 4 else { return "—" }
+        return String(releaseDate.prefix(4))
+    }
+
     var releaseDateFormatted: String {
         guard let releaseDate else { return "TBA" }
         let inputFormatter = DateFormatter()

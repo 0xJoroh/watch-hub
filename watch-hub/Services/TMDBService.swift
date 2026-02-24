@@ -49,6 +49,25 @@ final class TMDBService {
         }
     }
 
+    // MARK: - Fetch genres
+    func fetchGenres(type: TMDBMediaType) async throws -> [TMDBGenre] {
+        let path = type == .movie ? "/genre/movie/list" : "/genre/tv/list"
+        guard let url = url(path) else { throw URLError(.badURL) }
+        let (data, _) = try await URLSession.shared.data(from: url)
+        let decoded = try JSONDecoder().decode(TMDBGenreResponse.self, from: data)
+        return decoded.genres
+    }
+
+    // MARK: - Fetch by genre
+    func fetchByGenre(genreId: Int, type: TMDBMediaType, page: Int = 1) async throws -> [MediaItem] {
+        let path = type == .movie ? "/discover/movie" : "/discover/tv"
+        return try await fetchList(path, extra: [
+            "with_genres": "\(genreId)",
+            "sort_by": "popularity.desc",
+            "page": "\(page)"
+        ])
+    }
+
     // MARK: - Fetch detail
     func fetchDetail(for item: MediaItem) async throws -> MediaDetail {
         switch item.mediaType {
@@ -61,7 +80,7 @@ final class TMDBService {
         guard let url = url("/movie/\(id)", extra: ["append_to_response": "credits"]) else { throw URLError(.badURL) }
         let (data, _) = try await URLSession.shared.data(from: url)
         let r = try JSONDecoder().decode(TMDBMovieDetail.self, from: data)
-        let genres = r.genres.map { $0.name }
+        let genres: [String] = r.genres.map { $0.name }
         let updatedItem = MediaItem(
             id: baseItem.id, title: baseItem.title,
             posterURL: baseItem.posterURL, backdropURL: baseItem.backdropURL,
@@ -86,7 +105,7 @@ final class TMDBService {
         guard let url = url("/tv/\(id)", extra: ["append_to_response": "credits"]) else { throw URLError(.badURL) }
         let (data, _) = try await URLSession.shared.data(from: url)
         let r = try JSONDecoder().decode(TMDBTVDetail.self, from: data)
-        let genres = r.genres.map { $0.name }
+        let genres: [String] = r.genres.map { $0.name }
         let updatedItem = MediaItem(
             id: baseItem.id, title: baseItem.title,
             posterURL: baseItem.posterURL, backdropURL: baseItem.backdropURL,
@@ -186,6 +205,16 @@ final class TMDBService {
 
 enum TMDBMediaType { case movie, tv }
 
+// MARK: - Public genre model
+struct TMDBGenre: Decodable, Identifiable, Equatable {
+    let id: Int
+    let name: String
+}
+
+private struct TMDBGenreResponse: Decodable {
+    let genres: [TMDBGenre]
+}
+
 // MARK: - Codable models
 private struct TMDBResponse: Decodable {
     let results: [TMDBResult]
@@ -204,7 +233,7 @@ private struct TMDBResult: Decodable {
     let media_type: String?
 }
 
-private struct TMDBGenre: Decodable { let name: String }
+private struct TMDBPrivateGenre: Decodable { let name: String }
 
 private struct TMDBCreditsWrapper: Decodable {
     let cast: [TMDBCastMember]
@@ -222,7 +251,7 @@ private struct TMDBMovieDetail: Decodable {
     let runtime: Int?
     let status: String?
     let homepage: String?
-    let genres: [TMDBGenre]
+    let genres: [TMDBPrivateGenre]
     let credits: TMDBCreditsWrapper?
 }
 
@@ -241,7 +270,7 @@ private struct TMDBTVDetail: Decodable {
     let episode_run_time: [Int]?
     let number_of_seasons: Int?
     let number_of_episodes: Int?
-    let genres: [TMDBGenre]
+    let genres: [TMDBPrivateGenre]
     let credits: TMDBCreditsWrapper?
     let seasons: [TMDBSeason]?
     let next_episode_to_air: TMDBNextEpisode?

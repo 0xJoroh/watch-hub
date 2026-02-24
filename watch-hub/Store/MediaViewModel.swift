@@ -12,8 +12,17 @@ final class MediaViewModel: ObservableObject {
     @Published var homeError: String?
     @Published var searchError: String?
 
+    // Genre browsing
+    @Published var movieGenres: [TMDBGenre] = []
+    @Published var tvGenres: [TMDBGenre] = []
+    @Published var genreResults: [MediaItem] = []
+    @Published var isLoadingGenre = false
+    @Published var selectedGenreId: Int? = nil
+    @Published var discoverTab: TMDBMediaType = .movie
+
     private let service = TMDBService.shared
     private var searchTask: Task<Void, Never>?
+    private var genreTask: Task<Void, Never>?
 
     var upcoming: [MediaItem] {
         (upcomingMovies + upcomingTV)
@@ -40,6 +49,33 @@ final class MediaViewModel: ObservableObject {
             homeError = "Couldn't load content. Check your connection."
         }
         isLoadingHome = false
+    }
+
+    func loadGenres() async {
+        guard movieGenres.isEmpty else { return }
+        do {
+            async let mg = service.fetchGenres(type: .movie)
+            async let tg = service.fetchGenres(type: .tv)
+            (movieGenres, tvGenres) = try await (mg, tg)
+        } catch {
+            NSLog("[MediaVM] loadGenres error: \(error)")
+        }
+    }
+
+    func selectGenre(_ id: Int?, type: TMDBMediaType) {
+        selectedGenreId = id
+        discoverTab = type
+        genreTask?.cancel()
+        guard let genreId = id else { genreResults = []; return }
+        genreTask = Task {
+            isLoadingGenre = true
+            do {
+                genreResults = try await service.fetchByGenre(genreId: genreId, type: type)
+            } catch {
+                if !Task.isCancelled { NSLog("[MediaVM] genre fetch error: \(error)") }
+            }
+            isLoadingGenre = false
+        }
     }
 
     func search(query: String) {

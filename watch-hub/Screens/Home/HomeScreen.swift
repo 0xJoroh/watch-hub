@@ -104,6 +104,9 @@ struct HomeScreen: View {
                 headerOpacity = min(1.0, max(0.0, progress))
             }
         }
+        .refreshable {
+            await mediaVM.loadHome()
+        }
     }
 
     // MARK: - Spotlight (Upcoming)

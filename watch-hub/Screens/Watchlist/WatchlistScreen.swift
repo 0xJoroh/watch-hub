@@ -112,16 +112,17 @@ struct WatchlistScreen: View {
         ScrollView {
             LazyVStack(spacing: 12) {
                 ForEach(filtered) { item in
-                    NavigationLink(destination: DetailScreen(item: item)) {
-                        WatchlistCard(item: item)
+                    SwipeToDeleteRow(item: item) {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                            store.toggleWatchlist(item)
+                        }
                     }
-                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 20)
             .padding(.top, 6)
             .padding(.bottom, 110)
-            .animation(.easeInOut(duration: 0.22), value: filtered.map(\.id))
+            .animation(.spring(response: 0.35, dampingFraction: 0.75), value: filtered.map(\.id))
         }
     }
 
@@ -209,6 +210,88 @@ struct WLFilterChip: View {
             .overlay(Capsule().stroke(Color.white.opacity(isSelected ? 0 : 0.10), lineWidth: 0.8))
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Swipe To Delete Row
+struct SwipeToDeleteRow: View {
+    let item: MediaItem
+    let onDelete: () -> Void
+
+    @State private var offset: CGFloat = 0
+    @State private var isDragging = false
+    private let deleteThreshold: CGFloat = -80
+    private let deleteReveal: CGFloat = -80
+
+    var body: some View {
+        ZStack(alignment: .trailing) {
+            deleteBackground
+            NavigationLink(destination: DetailScreen(item: item)) {
+                WatchlistCard(item: item)
+            }
+            .buttonStyle(.plain)
+            .offset(x: offset)
+            .gesture(dragGesture)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var deleteBackground: some View {
+        HStack {
+            Spacer()
+            Button(action: { triggerDelete() }) {
+                VStack(spacing: 4) {
+                    Image(systemName: "trash.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                    Text("Remove")
+                        .font(.system(size: 10, weight: .semibold))
+                }
+                .foregroundStyle(.white)
+                .frame(width: 80)
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxHeight: .infinity)
+        .background(
+            LinearGradient(
+                colors: [Color(red: 0.9, green: 0.2, blue: 0.2), Color(red: 0.7, green: 0.1, blue: 0.1)],
+                startPoint: .leading, endPoint: .trailing
+            )
+        )
+        .opacity(revealProgress)
+        .scaleEffect(x: 1, y: revealProgress, anchor: .center)
+    }
+
+    private var revealProgress: Double {
+        min(1.0, Double(-offset / deleteReveal))
+    }
+
+    private var dragGesture: some Gesture {
+        DragGesture(minimumDistance: 10)
+            .onChanged { value in
+                guard value.translation.width < 0 else {
+                    if offset < 0 { offset = min(0, offset + value.translation.width * 0.3) }
+                    return
+                }
+                let newOffset = max(-120, value.translation.width)
+                offset = newOffset
+            }
+            .onEnded { value in
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
+                    if value.translation.width < deleteThreshold {
+                        offset = deleteReveal
+                    } else {
+                        offset = 0
+                    }
+                }
+            }
+    }
+
+    private func triggerDelete() {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+            offset = -UIScreen.main.bounds.width
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { onDelete() }
     }
 }
 

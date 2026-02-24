@@ -24,7 +24,6 @@
 		6329715F0C59365C5637E968 /* DetailSeasonsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBBADE6DA8A5094535675580 /* DetailSeasonsSection.swift */; };
 		650C26F1FB89A8EAA6324E0B /* WatchlistStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBFAEDD660EFFD0A5F7DE8EC /* WatchlistStore.swift */; };
 		7165242767694FE3F0FB8F22 /* DetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8FE812DE499BBF92506D7BA /* DetailViewModel.swift */; };
-		729519BD586DD96DAA9F35BD /* PostgREST in Frameworks */ = {isa = PBXBuildFile; productRef = 73D4F3D6BF396A89F6F14F9C /* PostgREST */; };
 		83A351F6DD615DD57B1AF4CE /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF141E1A91564E9413F6AD2C /* AuthManager.swift */; };
 		8430A2CB3DEBBCA50785E769 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04BE4521EDF21D0B00E8AB8E /* AppTheme.swift */; };
 		90037DDC17F1762F7EB1631C /* OTPVerifyScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E611E724EB6C0C46EFBA6A1E /* OTPVerifyScreen.swift */; };
@@ -35,7 +34,7 @@
 		A5C2EE448BA2BDC56D66ECC7 /* DetailCastSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 237297C069E6FEB915169706 /* DetailCastSection.swift */; };
 		A9FCC847DF6B6E755203EEA1 /* TrendingNowSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE5529092D55675965C53FF /* TrendingNowSection.swift */; };
 		BB902CFFFECF3FE880FB4D5A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3117F6F1F73E30BE6CD41724 /* Assets.xcassets */; };
-		BD8EC0F5AF89C0919A0369BE /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = 6EF23500E5494DE22D7DF71C /* Auth */; };
+		BD8EC0F5AF89C0919A0369BE /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = B5E71EB135A12BBC67A59B37 /* Supabase */; };
 		C6F582A83597C8795190F1F5 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3CDE41A9CC57F75CE384FDE /* NotificationService.swift */; };
 		CD9458EC9BFDDAC7634A2F30 /* SupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D01B53C5CB6B543FF029C44 /* SupabaseService.swift */; };
 		E0169F6D709B9B766674528F /* TMDBService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91930D5A5E44B24A9075401F /* TMDBService.swift */; };
@@ -90,8 +89,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BD8EC0F5AF89C0919A0369BE /* Auth in Frameworks */,
-				729519BD586DD96DAA9F35BD /* PostgREST in Frameworks */,
+				BD8EC0F5AF89C0919A0369BE /* Supabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -286,8 +284,7 @@
 			);
 			name = "watch-hub";
 			packageProductDependencies = (
-				6EF23500E5494DE22D7DF71C /* Auth */,
-				73D4F3D6BF396A89F6F14F9C /* PostgREST */,
+				B5E71EB135A12BBC67A59B37 /* Supabase */,
 			);
 			productName = "watch-hub";
 			productReference = 82B0043DD59D17683B11F086 /* watch-hub.app */;
@@ -477,15 +474,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		6EF23500E5494DE22D7DF71C /* Auth */ = {
+		B5E71EB135A12BBC67A59B37 /* Supabase */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4A0065A52776333C75A7072D /* XCRemoteSwiftPackageReference "supabase-swift" */;
-			productName = Auth;
-		};
-		73D4F3D6BF396A89F6F14F9C /* PostgREST */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 4A0065A52776333C75A7072D /* XCRemoteSwiftPackageReference "supabase-swift" */;
-			productName = PostgREST;
+			productName = Supabase;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

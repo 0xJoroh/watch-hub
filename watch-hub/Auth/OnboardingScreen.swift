@@ -61,19 +61,36 @@ struct OnboardingScreen: View {
     }
 
     private var actionButton: some View {
-        Button {
-            if page < pages.count - 1 {
-                withAnimation { page += 1 }
-            } else {
-                auth.finishOnboarding()
+        VStack(spacing: 12) {
+            Button {
+                if page < pages.count - 1 {
+                    withAnimation { page += 1 }
+                } else {
+                    auth.finishOnboarding()
+                }
+            } label: {
+                Text(page < pages.count - 1 ? "Next" : "Get Started")
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(.black)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(LinearGradient.warmGlow, in: Capsule())
             }
-        } label: {
-            Text(page < pages.count - 1 ? "Next" : "Get Started")
-                .font(.headline.weight(.bold))
-                .foregroundStyle(.black)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .background(LinearGradient.warmGlow, in: Capsule())
+
+            if page == pages.count - 1 {
+                Button(action: auth.continueAsGuest) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "person.crop.circle.dashed").font(.subheadline)
+                        Text("Continue as Guest").font(.subheadline.weight(.semibold))
+                    }
+                    .foregroundStyle(Color.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Color.white.opacity(0.05), in: Capsule())
+                }
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
         }
+        .animation(.easeInOut(duration: 0.25), value: page)
     }
 }

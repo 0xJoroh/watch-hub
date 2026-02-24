@@ -4,7 +4,7 @@ import AuthenticationServices
 
 // MARK: - Auth State
 enum AuthState: Equatable {
-    case splash, onboarding, signIn, otpVerify, authenticated
+    case splash, onboarding, signIn, otpVerify, authenticated, guest
 }
 
 // MARK: - Auth Manager
@@ -24,6 +24,8 @@ final class AuthManager: ObservableObject {
 
     init() { checkInitialState() }
 
+    var isGuest: Bool { authState == .guest }
+
     private func checkInitialState() {
         Task {
             if let session = try? await authClient.session {
@@ -42,6 +44,15 @@ final class AuthManager: ObservableObject {
         withAnimation(.easeInOut(duration: 0.5)) {
             authState = hasSeen ? .signIn : .onboarding
         }
+    }
+
+    func continueAsGuest() {
+        UserDefaults.standard.set(true, forKey: hasSeenOnboardingKey)
+        withAnimation(.easeInOut(duration: 0.4)) { authState = .guest }
+    }
+
+    func showSignIn() {
+        withAnimation(.easeInOut(duration: 0.4)) { authState = .signIn }
     }
 
     func finishOnboarding() {
@@ -170,8 +181,19 @@ final class AuthManager: ObservableObject {
         }
     }
 
+    func signOutToGuest() {
+        Task {
+            try? await authClient.signOut()
+            self.currentUser = nil
+            self.email = ""
+            self.otpCode = ""
+            self.errorMessage = nil
+            withAnimation(.easeInOut(duration: 0.4)) { self.authState = .guest }
+        }
+    }
+
     // MARK: - Helpers
-    private func mapUser(_ user: Auth.User) -> AppUser {
+    private func mapUser(_ user: Supabase.User) -> AppUser {
         let meta = user.userMetadata
         let name = meta["full_name"]?.value as? String
             ?? meta["name"]?.value as? String

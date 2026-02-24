@@ -124,11 +124,27 @@ struct SignInScreen: View {
     }
 
     private var footerText: some View {
-        Text("By continuing, you agree to our Terms of Service and Privacy Policy.")
-            .font(.caption2)
-            .foregroundStyle(Color.textSecondary.opacity(0.7))
-            .multilineTextAlignment(.center)
-            .padding(.top, 32)
-            .padding(.bottom, 40)
+        VStack(spacing: 20) {
+            Button(action: auth.continueAsGuest) {
+                HStack(spacing: 6) {
+                    Image(systemName: "person.crop.circle.dashed")
+                        .font(.subheadline)
+                    Text("Continue as Guest")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .foregroundStyle(Color.textSecondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(Color.white.opacity(0.05), in: Capsule())
+                .overlay(Capsule().stroke(Color.white.opacity(0.08), lineWidth: 1))
+            }
+
+            Text("By continuing, you agree to our Terms of Service and Privacy Policy.")
+                .font(.caption2)
+                .foregroundStyle(Color.textSecondary.opacity(0.7))
+                .multilineTextAlignment(.center)
+        }
+        .padding(.top, 20)
+        .padding(.bottom, 40)
     }
 }

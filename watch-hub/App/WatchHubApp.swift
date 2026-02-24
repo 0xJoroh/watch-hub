@@ -38,6 +38,8 @@ struct RootRouter: View {
                 OTPVerifyScreen()
             case .authenticated:
                 MainTabView()
+            case .guest:
+                MainTabView()
             }
         }
         .animation(.easeInOut(duration: 0.35), value: auth.authState)

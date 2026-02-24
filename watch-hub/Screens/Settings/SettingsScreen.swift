@@ -3,9 +3,11 @@ import UserNotifications
 
 struct SettingsScreen: View {
     @EnvironmentObject var store: WatchlistStore
+    @EnvironmentObject var auth: AuthManager
     @StateObject private var notifService = NotificationService.shared
     @State private var showPermissionAlert = false
     @State private var showTestSent = false
+    @State private var showSignOutAlert = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -13,6 +15,7 @@ struct SettingsScreen: View {
             ScrollView {
                 VStack(spacing: 20) {
                     headerSection
+                    accountCard
                     notifCard
                     trackedCard
                     aboutCard
@@ -28,6 +31,12 @@ struct SettingsScreen: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Please enable notifications for WatchHub in iOS Settings.")
+        }
+        .alert("Sign Out", isPresented: $showSignOutAlert) {
+            Button("Sign Out", role: .destructive) { auth.signOutToGuest() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("You'll continue browsing as a guest.")
         }
         .overlay(alignment: .top) {
             if showTestSent { testBanner }
@@ -48,6 +57,85 @@ struct SettingsScreen: View {
             }
             Spacer()
         }
+    }
+
+    // MARK: - Account Card
+    @ViewBuilder
+    private var accountCard: some View {
+        if auth.authState == .guest {
+            guestAccountCard
+        } else if auth.authState == .authenticated, let user = auth.currentUser {
+            signedInAccountCard(user: user)
+        }
+    }
+
+    private var guestAccountCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SettingsSectionLabel(title: "Account", icon: "person.fill", color: Color.accentGold)
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle().fill(Color.white.opacity(0.08)).frame(width: 48, height: 48)
+                    Image(systemName: "person.crop.circle.dashed")
+                        .font(.title2).foregroundStyle(Color.subtitleGray)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Guest Mode").font(.subheadline.weight(.bold)).foregroundStyle(.white)
+                    Text("Sign in to sync your watchlist").font(.caption).foregroundStyle(Color.subtitleGray)
+                }
+            }
+            Button(action: auth.showSignIn) {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.right.circle.fill").foregroundStyle(Color.accentGold)
+                    Text("Sign In / Create Account")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.accentGold)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(Color.subtitleGray)
+                }
+                .padding(.vertical, 10).padding(.horizontal, 14)
+                .background(Color.accentGold.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.accentGold.opacity(0.25), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(18)
+        .glassCard()
+    }
+
+    private func signedInAccountCard(user: AppUser) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SettingsSectionLabel(title: "Account", icon: "person.fill", color: Color.accentGold)
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(LinearGradient.warmGlow.opacity(0.3))
+                        .frame(width: 48, height: 48)
+                    Text(String(user.name.prefix(1)).uppercased())
+                        .font(.title2.weight(.bold)).foregroundStyle(Color.accentGold)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(user.name).font(.subheadline.weight(.bold)).foregroundStyle(.white)
+                    Text(user.email).font(.caption).foregroundStyle(Color.subtitleGray).lineLimit(1)
+                }
+                Spacer()
+                Text(user.provider.displayName)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Color.accentGold)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Color.accentGold.opacity(0.12), in: Capsule())
+            }
+            Divider().background(Color.white.opacity(0.07))
+            Button(action: { showSignOutAlert = true }) {
+                HStack(spacing: 8) {
+                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                        .font(.subheadline).foregroundStyle(.red.opacity(0.8))
+                    Text("Sign Out").font(.subheadline.weight(.medium)).foregroundStyle(.red.opacity(0.8))
+                    Spacer()
+                }
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(18)
+        .glassCard()
     }
 
     // MARK: - Notification Card

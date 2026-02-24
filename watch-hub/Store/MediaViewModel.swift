@@ -34,7 +34,9 @@ final class MediaViewModel: ObservableObject {
             async let um = service.fetchUpcomingMovies()
             async let ut = service.fetchUpcomingTV()
             (trending, upcomingMovies, upcomingTV) = try await (t, um, ut)
+            NSLog("[MediaVM] Loaded trending: \(trending.count), upcomingMovies: \(upcomingMovies.count), upcomingTV: \(upcomingTV.count)")
         } catch {
+            NSLog("[MediaVM] loadHome error: \(error)")
             homeError = "Couldn't load content. Check your connection."
         }
         isLoadingHome = false

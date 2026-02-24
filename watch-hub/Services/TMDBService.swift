@@ -7,9 +7,8 @@ final class TMDBService {
     private let baseURL = "https://api.themoviedb.org/3"
     private let imageBase = "https://image.tmdb.org/t/p/w500"
 
-    private var apiKey: String {
-        Bundle.main.object(forInfoDictionaryKey: "TMDB_API_KEY") as? String ?? ""
-    }
+    // Public TMDB read-only API key (v3 auth, no secret scope)
+    private let apiKey = "4e44d9029b1270a757cddc766a1bcb63"
 
     private func url(_ path: String, extra: [String: String] = [:]) -> URL? {
         var comps = URLComponents(string: baseURL + path)
@@ -115,9 +114,17 @@ final class TMDBService {
     // MARK: - Core fetch helper
     private func fetchList(_ path: String, extra: [String: String] = [:]) async throws -> [MediaItem] {
         guard let url = url(path, extra: extra) else { throw URLError(.badURL) }
-        let (data, _) = try await URLSession.shared.data(from: url)
-        let response = try JSONDecoder().decode(TMDBResponse.self, from: data)
-        return response.results.compactMap { mapResult($0) }
+        NSLog("[TMDB] Fetching: \(url.absoluteString)")
+        let (data, response) = try await URLSession.shared.data(from: url)
+        if let http = response as? HTTPURLResponse {
+            NSLog("[TMDB] Response \(path): status=\(http.statusCode) bytes=\(data.count)")
+            if http.statusCode != 200, let body = String(data: data, encoding: .utf8) {
+                NSLog("[TMDB] Error body: \(body)")
+            }
+        }
+        let decoded = try JSONDecoder().decode(TMDBResponse.self, from: data)
+        NSLog("[TMDB] Decoded \(decoded.results.count) results for \(path)")
+        return decoded.results.compactMap { mapResult($0) }
     }
 
     private func mapResult(_ r: TMDBResult) -> MediaItem? {

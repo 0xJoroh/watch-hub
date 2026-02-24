@@ -81,7 +81,11 @@ final class AuthManager: ObservableObject {
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         Task {
             do {
-                let session = try await authClient.verifyOTP(email: trimmedEmail, token: otpCode, type: .email)
+                let session = try await authClient.verifyOTP(
+                    email: trimmedEmail,
+                    token: otpCode,
+                    type: .email
+                )
                 NSLog("[Auth] OTP verified for %@", trimmedEmail)
                 let user = mapUser(session.user)
                 self.currentUser = user
@@ -120,17 +124,24 @@ final class AuthManager: ObservableObject {
                   let idToken = String(data: idTokenData, encoding: .utf8) else {
                 errorMessage = "Could not get Apple ID token"; return
             }
-            let name = [cred.fullName?.givenName, cred.fullName?.familyName].compactMap { $0 }.joined(separator: " ")
+            let name = [cred.fullName?.givenName, cred.fullName?.familyName]
+                .compactMap { $0 }.joined(separator: " ")
             isLoading = true
             Task {
                 do {
-                    let session = try await authClient.signInWithIdToken(credentials: .init(provider: .apple, idToken: idToken))
+                    let session = try await authClient.signInWithIdToken(
+                        credentials: .init(provider: .apple, idToken: idToken)
+                    )
                     NSLog("[Auth] Apple sign in success")
                     var user = mapUser(session.user)
-                    if !name.isEmpty { user = AppUser(name: name, email: user.email, avatarURL: user.avatarURL, provider: .apple) }
+                    if !name.isEmpty {
+                        user = AppUser(name: name, email: user.email, avatarURL: user.avatarURL, provider: .apple)
+                    }
                     self.currentUser = user
                     self.isLoading = false
-                    withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { self.authState = .authenticated }
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                        self.authState = .authenticated
+                    }
                 } catch {
                     NSLog("[Auth] Apple sign in error: %@", error.localizedDescription)
                     self.isLoading = false

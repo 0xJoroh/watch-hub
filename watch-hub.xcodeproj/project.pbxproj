@@ -17,6 +17,7 @@
 		3A7807B150A4A7C9154D021E /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9D5B508F9FB5D69D88A8FE7 /* MainTabView.swift */; };
 		3C2DECD8AD52DFD6415105A0 /* WatchHubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 187CD3BEF0811E78E559B9CB /* WatchHubApp.swift */; };
 		41C735F8BAC57AD1B4BDB8E8 /* WatchlistScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D75E1FC67B631A9E3F21D0C8 /* WatchlistScreen.swift */; };
+		4F96F80635CF34E42AA4F662 /* email-template-otp.html in Resources */ = {isa = PBXBuildFile; fileRef = FF2330C0D461C561FB8D010B /* email-template-otp.html */; };
 		559D4E336F3FFF15A5A72E9A /* DetailOverviewSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B8EFF86E469254B762D8255 /* DetailOverviewSection.swift */; };
 		5D4025EC4DBD328C743995ED /* PosterImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B0142B4B351B0B0207D28C /* PosterImageView.swift */; };
 		629B1F89C40BE82392EDE35B /* MediaViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF05BA1D0484492176CE4B52 /* MediaViewModel.swift */; };
@@ -79,6 +80,7 @@
 		EBFAEDD660EFFD0A5F7DE8EC /* WatchlistStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistStore.swift; sourceTree = "<group>"; };
 		ED4783F73CF18289240D1287 /* HomeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreen.swift; sourceTree = "<group>"; };
 		EF05BA1D0484492176CE4B52 /* MediaViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaViewModel.swift; sourceTree = "<group>"; };
+		FF2330C0D461C561FB8D010B /* email-template-otp.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "email-template-otp.html"; sourceTree = "<group>"; };
 		FF36A399634820918D4F3AB7 /* UpcomingReleasesSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpcomingReleasesSection.swift; sourceTree = "<group>"; };
 		FFE5529092D55675965C53FF /* TrendingNowSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendingNowSection.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -169,6 +171,14 @@
 			);
 			sourceTree = "<group>";
 		};
+		6ED3A89EB5D5908747BD4F4F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FF2330C0D461C561FB8D010B /* email-template-otp.html */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		98E6655EE4EB6877728498EC /* Home */ = {
 			isa = PBXGroup;
 			children = (
@@ -200,6 +210,7 @@
 				0ED130BED9DEA67B0CDC2A61 /* Auth */,
 				D9D2A91DD4886C61FDDA7847 /* Components */,
 				B7628D92881C2D3A56B50A11 /* Models */,
+				6ED3A89EB5D5908747BD4F4F /* Resources */,
 				2CF952E606E7DD4AA72226A0 /* Screens */,
 				EC788F211E14F78FCA57DD40 /* Services */,
 				C22DF11ECC713EBF685F5BB9 /* Store */,
@@ -320,6 +331,7 @@
 			files = (
 				BB902CFFFECF3FE880FB4D5A /* Assets.xcassets in Resources */,
 				982623BD04250905D97EBE69 /* LaunchScreen.storyboard in Resources */,
+				4F96F80635CF34E42AA4F662 /* email-template-otp.html in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -1,5 +1,6 @@
 import SwiftUI
 import AuthenticationServices
+@preconcurrency import Auth
 
 // MARK: - Auth State
 enum AuthState: Equatable {
@@ -17,27 +18,22 @@ final class AuthManager: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var otpCode = ""
-    @Published var generatedOTP = ""
 
     private let hasSeenOnboardingKey = "hasSeenOnboarding"
-    private let isLoggedInKey = "isLoggedIn"
-    private let userNameKey = "userName"
-    private let userEmailKey = "userEmail"
-    private let userAvatarKey = "userAvatar"
+    private var authClient: AuthClient { SupabaseService.client }
 
     init() { checkInitialState() }
 
     private func checkInitialState() {
-        let loggedIn = UserDefaults.standard.bool(forKey: isLoggedInKey)
-        if loggedIn {
-            let name = UserDefaults.standard.string(forKey: userNameKey) ?? "Cinephile"
-            let em = UserDefaults.standard.string(forKey: userEmailKey) ?? ""
-            let avatar = UserDefaults.standard.string(forKey: userAvatarKey)
-            currentUser = AppUser(name: name, email: em, avatarURL: avatar, provider: .email)
-            authState = .authenticated
-        } else {
-            let hasSeen = UserDefaults.standard.bool(forKey: hasSeenOnboardingKey)
-            authState = hasSeen ? .signIn : .splash
+        Task {
+            if let session = try? await authClient.session {
+                let user = mapUser(session.user)
+                self.currentUser = user
+                self.authState = .authenticated
+            } else {
+                let hasSeen = UserDefaults.standard.bool(forKey: hasSeenOnboardingKey)
+                self.authState = hasSeen ? .signIn : .splash
+            }
         }
     }
 
@@ -50,46 +46,51 @@ final class AuthManager: ObservableObject {
 
     func finishOnboarding() {
         UserDefaults.standard.set(true, forKey: hasSeenOnboardingKey)
-        withAnimation(.easeInOut(duration: 0.4)) {
-            authState = .signIn
-        }
+        withAnimation(.easeInOut(duration: 0.4)) { authState = .signIn }
     }
 
     // MARK: - Email OTP
     func sendOTP() {
         let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed.contains("@") else {
-            errorMessage = "Please enter a valid email"
-            return
+            errorMessage = "Please enter a valid email"; return
         }
         isLoading = true
         errorMessage = nil
         otpCode = ""
-        // Generate a 6-digit code (in production this would be server-side)
-        let code = String(format: "%06d", Int.random(in: 0...999999))
-        generatedOTP = code
-        NSLog("[Auth] OTP generated for %@: %@", trimmed, code)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
-            self?.isLoading = false
-            withAnimation(.easeInOut(duration: 0.4)) {
-                self?.authState = .otpVerify
+        Task {
+            do {
+                try await authClient.signInWithOTP(email: trimmed)
+                NSLog("[Auth] OTP sent to %@", trimmed)
+                self.isLoading = false
+                withAnimation(.easeInOut(duration: 0.4)) { self.authState = .otpVerify }
+            } catch {
+                NSLog("[Auth] OTP send error: %@", error.localizedDescription)
+                self.isLoading = false
+                self.errorMessage = "Failed to send code. Try again."
             }
         }
     }
 
     func verifyOTP() {
         guard otpCode.count == 6 else {
-            errorMessage = "Enter the full 6-digit code"
-            return
+            errorMessage = "Enter the full 6-digit code"; return
         }
         isLoading = true
         errorMessage = nil
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
-            guard let self else { return }
-            if self.otpCode == self.generatedOTP {
-                let user = AppUser(name: self.nameFromEmail(self.email), email: self.email, avatarURL: nil, provider: .email)
-                self.completeLogin(user)
-            } else {
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        Task {
+            do {
+                let session = try await authClient.verifyOTP(email: trimmedEmail, token: otpCode, type: .email)
+                NSLog("[Auth] OTP verified for %@", trimmedEmail)
+                let user = mapUser(session.user)
+                self.currentUser = user
+                self.isLoading = false
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                    self.authState = .authenticated
+                }
+            } catch {
+                NSLog("[Auth] OTP verify error: %@", error.localizedDescription)
                 self.isLoading = false
                 self.errorMessage = "Invalid code. Please try again."
             }
@@ -97,68 +98,78 @@ final class AuthManager: ObservableObject {
     }
 
     func resendOTP() {
-        let code = String(format: "%06d", Int.random(in: 0...999999))
-        generatedOTP = code
         otpCode = ""
         errorMessage = nil
-        NSLog("[Auth] OTP resent: %@", code)
+        let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        Task {
+            do {
+                try await authClient.signInWithOTP(email: trimmed)
+                NSLog("[Auth] OTP resent to %@", trimmed)
+            } catch {
+                self.errorMessage = "Failed to resend. Try again."
+            }
+        }
     }
 
     // MARK: - Apple Sign In
     func handleAppleSignIn(result: Result<ASAuthorization, Error>) {
         switch result {
         case .success(let auth):
-            if let cred = auth.credential as? ASAuthorizationAppleIDCredential {
-                let name = [cred.fullName?.givenName, cred.fullName?.familyName]
-                    .compactMap { $0 }.joined(separator: " ")
-                let user = AppUser(
-                    name: name.isEmpty ? "Apple User" : name,
-                    email: cred.email ?? "",
-                    avatarURL: nil,
-                    provider: .apple
-                )
-                completeLogin(user)
+            guard let cred = auth.credential as? ASAuthorizationAppleIDCredential,
+                  let idTokenData = cred.identityToken,
+                  let idToken = String(data: idTokenData, encoding: .utf8) else {
+                errorMessage = "Could not get Apple ID token"; return
+            }
+            let name = [cred.fullName?.givenName, cred.fullName?.familyName].compactMap { $0 }.joined(separator: " ")
+            isLoading = true
+            Task {
+                do {
+                    let session = try await authClient.signInWithIdToken(credentials: .init(provider: .apple, idToken: idToken))
+                    NSLog("[Auth] Apple sign in success")
+                    var user = mapUser(session.user)
+                    if !name.isEmpty { user = AppUser(name: name, email: user.email, avatarURL: user.avatarURL, provider: .apple) }
+                    self.currentUser = user
+                    self.isLoading = false
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { self.authState = .authenticated }
+                } catch {
+                    NSLog("[Auth] Apple sign in error: %@", error.localizedDescription)
+                    self.isLoading = false
+                    self.errorMessage = "Apple sign in failed"
+                }
             }
         case .failure(let error):
-            NSLog("[Auth] Apple sign in error: %@", error.localizedDescription)
-            errorMessage = "Apple sign in failed"
+            NSLog("[Auth] Apple cancelled: %@", error.localizedDescription)
         }
     }
 
-    // MARK: - Google Sign In (Mock)
+    // MARK: - Google (requires GoogleSignIn SDK)
     func signInWithGoogle() {
-        isLoading = true
-        errorMessage = nil
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            let user = AppUser(name: "Google User", email: "user@gmail.com", avatarURL: nil, provider: .google)
-            self?.completeLogin(user)
-        }
+        errorMessage = "Google Sign-In requires additional SDK configuration."
     }
 
     // MARK: - Sign Out
     func signOut() {
-        UserDefaults.standard.set(false, forKey: isLoggedInKey)
-        currentUser = nil
-        email = ""
-        otpCode = ""
-        generatedOTP = ""
-        errorMessage = nil
-        withAnimation(.easeInOut(duration: 0.4)) {
-            authState = .signIn
+        Task {
+            try? await authClient.signOut()
+            self.currentUser = nil
+            self.email = ""
+            self.otpCode = ""
+            self.errorMessage = nil
+            withAnimation(.easeInOut(duration: 0.4)) { self.authState = .signIn }
         }
     }
 
     // MARK: - Helpers
-    private func completeLogin(_ user: AppUser) {
-        currentUser = user
-        isLoading = false
-        UserDefaults.standard.set(true, forKey: isLoggedInKey)
-        UserDefaults.standard.set(user.name, forKey: userNameKey)
-        UserDefaults.standard.set(user.email, forKey: userEmailKey)
-        UserDefaults.standard.set(user.avatarURL, forKey: userAvatarKey)
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
-            authState = .authenticated
-        }
+    private func mapUser(_ user: Auth.User) -> AppUser {
+        let meta = user.userMetadata
+        let name = meta["full_name"]?.value as? String
+            ?? meta["name"]?.value as? String
+            ?? nameFromEmail(user.email ?? "")
+        let avatar = meta["avatar_url"]?.value as? String
+        let providerStr = user.appMetadata["provider"]?.value as? String ?? "email"
+        let provider: AuthProvider = providerStr.contains("apple") ? .apple
+            : providerStr.contains("google") ? .google : .email
+        return AppUser(name: name, email: user.email ?? "", avatarURL: avatar, provider: provider)
     }
 
     private func nameFromEmail(_ email: String) -> String {

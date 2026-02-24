@@ -91,12 +91,6 @@ struct OTPVerifyScreen: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { shake = false }
                     }
             }
-
-            // Show code hint for demo
-            Text("Demo code: \(auth.generatedOTP)")
-                .font(.caption2)
-                .foregroundStyle(Color.textSecondary.opacity(0.5))
-                .padding(.top, 4)
         }
         .padding(.bottom, 28)
         .onTapGesture { focused = true }

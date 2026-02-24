@@ -2,20 +2,18 @@ name: watch-hub
 options:
   bundleIdPrefix: com.example
   developmentLanguage: en
-
 settings:
   base:
     PRODUCT_BUNDLE_IDENTIFIER: com.example.watchhub
     PRODUCT_NAME: watch-hub
-    SWIFT_VERSION: 5.0
-    MARKETING_VERSION: 1.0
+    SWIFT_VERSION: 5
+    MARKETING_VERSION: 1
     CURRENT_PROJECT_VERSION: 1
     SUPPORTED_PLATFORMS: iphoneos iphonesimulator
     TARGETED_DEVICE_FAMILY: '1'
-    SUPPORTS_MACCATALYST: NO
-    ALWAYS_SEARCH_USER_PATHS: NO
+    SUPPORTS_MACCATALYST: 'NO'
+    ALWAYS_SEARCH_USER_PATHS: 'NO'
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-
 targets:
   watch-hub:
     type: application
@@ -27,6 +25,8 @@ targets:
       path: watch-hub/WatchHub.entitlements
       properties:
         aps-environment: development
+        com.apple.developer.applesignin:
+          - Default
     info:
       path: watch-hub/Info.plist
       properties:
@@ -34,19 +34,20 @@ targets:
         CFBundleDisplayName: $(PRODUCT_NAME)
         CFBundleExecutable: $(EXECUTABLE_NAME)
         CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
-        CFBundleInfoDictionaryVersion: 6.0
+        CFBundleInfoDictionaryVersion: 6
         CFBundleName: $(PRODUCT_NAME)
         CFBundlePackageType: $(PRODUCT_BUNDLE_PACKAGE_TYPE)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleIconName: AppIcon
         ITSAppUsesNonExemptEncryption: false
-        NSUserNotificationUsageDescription: "WatchHub sends you alerts when new episodes of your tracked shows are available."
+        NSUserNotificationUsageDescription: WatchHub sends you alerts when new episodes of your tracked shows are available.
         TMDB_API_KEY: $(TMDB_API_KEY)
         LSRequiresIPhoneOS: true
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchStoryboardName: LaunchScreen
-        UIRequiredDeviceCapabilities: [arm64]
+        UIRequiredDeviceCapabilities:
+          - arm64
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -56,7 +57,11 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-
+    dependencies:
+      - package: supabase-swift
+        product: Auth
+      - package: supabase-swift
+        product: PostgREST
 schemes:
   watch-hub:
     build:
@@ -66,3 +71,7 @@ schemes:
       config: Debug
     archive:
       config: Release
+packages:
+  supabase-swift:
+    url: https://github.com/supabase/supabase-swift
+    from: 2.0.0

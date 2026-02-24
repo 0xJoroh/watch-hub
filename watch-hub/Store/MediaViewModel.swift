@@ -63,18 +63,25 @@ final class MediaViewModel: ObservableObject {
     }
 
     func selectGenre(_ id: Int?, type: TMDBMediaType) {
+        genreTask?.cancel()
+        genreTask = nil
         selectedGenreId = id
         discoverTab = type
-        genreTask?.cancel()
-        guard let genreId = id else { genreResults = []; return }
+        guard let genreId = id else {
+            genreResults = []
+            isLoadingGenre = false
+            return
+        }
         genreTask = Task {
             isLoadingGenre = true
+            defer { isLoadingGenre = false }
             do {
-                genreResults = try await service.fetchByGenre(genreId: genreId, type: type)
+                let results = try await service.fetchByGenre(genreId: genreId, type: type)
+                guard !Task.isCancelled else { return }
+                genreResults = results
             } catch {
                 if !Task.isCancelled { NSLog("[MediaVM] genre fetch error: \(error)") }
             }
-            isLoadingGenre = false
         }
     }
 

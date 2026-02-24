@@ -74,11 +74,11 @@ struct GenreBrowseView: View {
             ForEach([TMDBMediaType.movie, .tv], id: \.self) { tab in
                 let isSelected = mediaVM.discoverTab == tab
                 Button {
-                    if mediaVM.discoverTab != tab {
+                    guard mediaVM.discoverTab != tab else { return }
+                    if let gId = mediaVM.selectedGenreId {
+                        mediaVM.selectGenre(gId, type: tab)
+                    } else {
                         mediaVM.discoverTab = tab
-                        if let gId = mediaVM.selectedGenreId {
-                            mediaVM.selectGenre(gId, type: tab)
-                        }
                     }
                 } label: {
                     Text(tab == .movie ? "Movies" : "TV Shows")
@@ -120,12 +120,17 @@ struct GenreBrowseView: View {
 
     @ViewBuilder
     private var resultsSection: some View {
-        if mediaVM.selectedGenreId == nil {
+        let hasGenre = mediaVM.selectedGenreId != nil
+        if !hasGenre {
             defaultPromo
+                .id("promo")
         } else if mediaVM.isLoadingGenre {
-            HStack { Spacer(); ProgressView(); Spacer() }.padding(.top, 40)
+            HStack { Spacer(); ProgressView(); Spacer() }
+                .padding(.top, 40)
+                .id("loading")
         } else {
             genreGrid
+                .id(mediaVM.selectedGenreId)
         }
     }
 

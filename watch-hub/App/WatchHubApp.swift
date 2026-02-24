@@ -5,18 +5,41 @@ import UserNotifications
 struct WatchHubApp: App {
     @StateObject private var watchlistStore = WatchlistStore()
     @StateObject private var mediaVM = MediaViewModel()
+    @StateObject private var auth = AuthManager.shared
 
     init() {
-        // Set delegate before app finishes launching
         UNUserNotificationCenter.current().delegate = NotificationService.shared
     }
 
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            RootRouter()
                 .environmentObject(watchlistStore)
                 .environmentObject(mediaVM)
-                .preferredColorScheme(nil)
+                .environmentObject(auth)
+                .preferredColorScheme(.dark)
         }
+    }
+}
+
+struct RootRouter: View {
+    @EnvironmentObject var auth: AuthManager
+
+    var body: some View {
+        Group {
+            switch auth.authState {
+            case .splash:
+                SplashScreen()
+            case .onboarding:
+                OnboardingScreen()
+            case .signIn:
+                SignInScreen()
+            case .magicLink:
+                MagicLinkScreen()
+            case .authenticated:
+                MainTabView()
+            }
+        }
+        .animation(.easeInOut(duration: 0.35), value: auth.authState == .authenticated)
     }
 }

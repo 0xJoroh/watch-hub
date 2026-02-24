@@ -6,66 +6,58 @@ struct MainTabView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             TabView(selection: $selectedTab) {
-                HomeScreen()
-                    .tag(0)
-                    .toolbar(.hidden, for: .tabBar)
-                SearchScreen()
-                    .tag(1)
-                    .toolbar(.hidden, for: .tabBar)
-                WatchlistScreen()
-                    .tag(2)
-                    .toolbar(.hidden, for: .tabBar)
-                SettingsScreen()
-                    .tag(3)
-                    .toolbar(.hidden, for: .tabBar)
+                NavigationStack { HomeScreen() }.tag(0).toolbar(.hidden, for: .tabBar)
+                NavigationStack { SearchScreen() }.tag(1).toolbar(.hidden, for: .tabBar)
+                NavigationStack { WatchlistScreen() }.tag(2).toolbar(.hidden, for: .tabBar)
+                NavigationStack { SettingsScreen() }.tag(3).toolbar(.hidden, for: .tabBar)
             }
             .ignoresSafeArea()
 
-            FloatingTabBar(selectedTab: $selectedTab)
+            GlassTabBar(selectedTab: $selectedTab)
         }
         .ignoresSafeArea(edges: .bottom)
     }
 }
 
-// MARK: - Floating Glass Tab Bar
-struct FloatingTabBar: View {
+// MARK: - Glass Tab Bar
+struct GlassTabBar: View {
     @Binding var selectedTab: Int
 
-    private let tabs: [(icon: String, label: String)] = [
-        ("house.fill",      "Home"),
-        ("magnifyingglass", "Explore"),
-        ("bookmark.fill",   "Watchlist"),
-        ("gearshape.fill",  "Settings")
+    private let tabs: [(icon: String, iconFill: String, label: String)] = [
+        ("house",        "house.fill",        "Home"),
+        ("magnifyingglass", "sparkle.magnifyingglass", "Explore"),
+        ("bookmark",     "bookmark.fill",     "Saved"),
+        ("person",       "person.fill",       "Profile")
     ]
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(tabs.indices, id: \.self) { i in
-                TabBarItem(
-                    icon: tabs[i].icon,
+                GlassTabItem(
+                    icon: selectedTab == i ? tabs[i].iconFill : tabs[i].icon,
                     label: tabs[i].label,
                     isSelected: selectedTab == i
                 ) {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.72)) {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.75)) {
                         selectedTab = i
                     }
                 }
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 8)
         .background {
-            Capsule()
+            RoundedRectangle(cornerRadius: 28)
                 .fill(.ultraThinMaterial)
-                .overlay(Capsule().stroke(Color.white.opacity(0.14), lineWidth: 0.8))
-                .shadow(color: .black.opacity(0.4), radius: 24, y: 8)
+                .overlay(RoundedRectangle(cornerRadius: 28).stroke(Color.white.opacity(0.12), lineWidth: 0.8))
+                .shadow(color: .black.opacity(0.45), radius: 28, y: 10)
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 20)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 16)
     }
 }
 
-struct TabBarItem: View {
+struct GlassTabItem: View {
     let icon: String
     let label: String
     let isSelected: Bool
@@ -73,20 +65,21 @@ struct TabBarItem: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 3) {
+            VStack(spacing: 4) {
                 ZStack {
                     if isSelected {
                         Capsule()
-                            .fill(LinearGradient.purpleCyan)
-                            .frame(width: 42, height: 28)
+                            .fill(LinearGradient.warmGlow)
+                            .frame(width: 46, height: 30)
                     }
                     Image(systemName: icon)
                         .font(.system(size: 16, weight: isSelected ? .bold : .regular))
-                        .foregroundStyle(isSelected ? .white : Color.subtitleGray)
+                        .foregroundStyle(isSelected ? .black : Color.textSecondary)
                 }
+                .frame(height: 30)
                 Text(label)
-                    .font(.system(size: 9, weight: isSelected ? .semibold : .regular))
-                    .foregroundStyle(isSelected ? .white : Color.subtitleGray)
+                    .font(.system(size: 9, weight: isSelected ? .bold : .regular))
+                    .foregroundStyle(isSelected ? Color.accentGold : Color.textSecondary)
             }
             .frame(maxWidth: .infinity)
         }

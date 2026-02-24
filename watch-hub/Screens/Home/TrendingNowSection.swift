@@ -25,7 +25,7 @@ struct TrendingNowSection: View {
     private var contentList: some View {
         VStack(spacing: 10) {
             ForEach(Array(items.prefix(3).enumerated()), id: \.element.id) { index, item in
-                TrendingRow(item: item, rank: index + 1)
+                TrendingRowNavigable(item: item, rank: index + 1)
             }
         }
         .padding(.horizontal, 16)
@@ -94,6 +94,17 @@ struct TrendingRow: View {
                 .font(.body)
         }
     }
+}
 
+// Wrapper row with NavigationLink
+struct TrendingRowNavigable: View {
+    let item: MediaItem
+    let rank: Int
 
+    var body: some View {
+        NavigationLink(destination: DetailScreen(item: item)) {
+            TrendingRow(item: item, rank: rank)
+        }
+        .buttonStyle(.plain)
+    }
 }

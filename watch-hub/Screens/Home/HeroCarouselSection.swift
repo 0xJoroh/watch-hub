@@ -25,13 +25,16 @@ struct HeroCard: View {
     let item: MediaItem
 
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            heroBackground
-            heroOverlay
-            heroContent
+        NavigationLink(destination: DetailScreen(item: item)) {
+            ZStack(alignment: .bottomLeading) {
+                heroBackground
+                heroOverlay
+                heroContent
+            }
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius))
+            .padding(.horizontal, 12)
         }
-        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius))
-        .padding(.horizontal, 12)
+        .buttonStyle(.plain)
     }
 
     private var heroBackground: some View {

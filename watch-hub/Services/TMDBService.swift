@@ -50,6 +50,68 @@ final class TMDBService {
         }
     }
 
+    // MARK: - Fetch detail
+    func fetchDetail(for item: MediaItem) async throws -> MediaDetail {
+        switch item.mediaType {
+        case .movie: return try await fetchMovieDetail(id: item.id, baseItem: item)
+        case .tvShow, .anime: return try await fetchTVDetail(id: item.id, baseItem: item)
+        }
+    }
+
+    private func fetchMovieDetail(id: String, baseItem: MediaItem) async throws -> MediaDetail {
+        guard let url = url("/movie/\(id)", extra: ["append_to_response": "credits"]) else { throw URLError(.badURL) }
+        let (data, _) = try await URLSession.shared.data(from: url)
+        let r = try JSONDecoder().decode(TMDBMovieDetail.self, from: data)
+        let genres = r.genres.map { $0.name }
+        let updatedItem = MediaItem(
+            id: baseItem.id, title: baseItem.title,
+            posterURL: baseItem.posterURL, backdropURL: baseItem.backdropURL,
+            overview: r.overview ?? baseItem.overview,
+            mediaType: baseItem.mediaType, rating: baseItem.rating,
+            releaseDate: baseItem.releaseDate, genres: genres,
+            isUpcoming: baseItem.isUpcoming
+        )
+        let cast = (r.credits?.cast ?? []).prefix(15).map {
+            CastMember(id: $0.id, name: $0.name, character: $0.character ?? "", profilePath: $0.profile_path)
+        }
+        return MediaDetail(
+            item: updatedItem, tagline: r.tagline ?? "",
+            runtime: r.runtime, numberOfSeasons: nil, numberOfEpisodes: nil,
+            cast: Array(cast), seasons: [], genres: genres,
+            status: r.status ?? "", homepage: r.homepage
+        )
+    }
+
+    private func fetchTVDetail(id: String, baseItem: MediaItem) async throws -> MediaDetail {
+        guard let url = url("/tv/\(id)", extra: ["append_to_response": "credits"]) else { throw URLError(.badURL) }
+        let (data, _) = try await URLSession.shared.data(from: url)
+        let r = try JSONDecoder().decode(TMDBTVDetail.self, from: data)
+        let genres = r.genres.map { $0.name }
+        let updatedItem = MediaItem(
+            id: baseItem.id, title: baseItem.title,
+            posterURL: baseItem.posterURL, backdropURL: baseItem.backdropURL,
+            overview: r.overview ?? baseItem.overview,
+            mediaType: baseItem.mediaType, rating: baseItem.rating,
+            releaseDate: baseItem.releaseDate, genres: genres,
+            isUpcoming: baseItem.isUpcoming
+        )
+        let cast = (r.credits?.cast ?? []).prefix(15).map {
+            CastMember(id: $0.id, name: $0.name, character: $0.character ?? "", profilePath: $0.profile_path)
+        }
+        let seasons: [TVSeason] = (r.seasons ?? []).compactMap { s in
+            guard s.season_number > 0 else { return nil }
+            return TVSeason(id: s.id, seasonNumber: s.season_number, name: s.name,
+                            episodeCount: s.episode_count ?? 0, airDate: s.air_date, posterPath: s.poster_path)
+        }
+        return MediaDetail(
+            item: updatedItem, tagline: r.tagline ?? "",
+            runtime: r.episode_run_time?.first, numberOfSeasons: r.number_of_seasons,
+            numberOfEpisodes: r.number_of_episodes,
+            cast: Array(cast), seasons: seasons, genres: genres,
+            status: r.status ?? "", homepage: r.homepage
+        )
+    }
+
     // MARK: - Core fetch helper
     private func fetchList(_ path: String, extra: [String: String] = [:]) async throws -> [MediaItem] {
         guard let url = url(path, extra: extra) else { throw URLError(.badURL) }
@@ -119,4 +181,48 @@ private struct TMDBResult: Decodable {
     let release_date: String?
     let first_air_date: String?
     let media_type: String?
+}
+
+private struct TMDBGenre: Decodable { let name: String }
+
+private struct TMDBCreditsWrapper: Decodable {
+    let cast: [TMDBCastMember]
+}
+private struct TMDBCastMember: Decodable {
+    let id: Int
+    let name: String
+    let character: String?
+    let profile_path: String?
+}
+
+private struct TMDBMovieDetail: Decodable {
+    let overview: String?
+    let tagline: String?
+    let runtime: Int?
+    let status: String?
+    let homepage: String?
+    let genres: [TMDBGenre]
+    let credits: TMDBCreditsWrapper?
+}
+
+private struct TMDBTVDetail: Decodable {
+    let overview: String?
+    let tagline: String?
+    let status: String?
+    let homepage: String?
+    let episode_run_time: [Int]?
+    let number_of_seasons: Int?
+    let number_of_episodes: Int?
+    let genres: [TMDBGenre]
+    let credits: TMDBCreditsWrapper?
+    let seasons: [TMDBSeason]?
+}
+
+private struct TMDBSeason: Decodable {
+    let id: Int
+    let name: String
+    let season_number: Int
+    let episode_count: Int?
+    let air_date: String?
+    let poster_path: String?
 }

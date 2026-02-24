@@ -39,11 +39,14 @@ struct UpcomingCard: View {
     @EnvironmentObject var store: WatchlistStore
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            posterArea
-            titleArea
+        NavigationLink(destination: DetailScreen(item: item)) {
+            VStack(alignment: .leading, spacing: 8) {
+                posterArea
+                titleArea
+            }
+            .frame(width: 150)
         }
-        .frame(width: 150)
+        .buttonStyle(.plain)
     }
 
     private var posterArea: some View {

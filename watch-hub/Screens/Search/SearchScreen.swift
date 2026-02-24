@@ -76,16 +76,19 @@ struct SearchResultRow: View {
     @EnvironmentObject var store: WatchlistStore
 
     var body: some View {
-        HStack(spacing: 12) {
-            PosterImageView(url: item.posterURL, mediaType: item.mediaType, width: 54, height: 72)
-                .clipShape(RoundedRectangle(cornerRadius: AppTheme.smallCornerRadius))
-            infoCol
-            Spacer()
-            bookmarkBtn
+        NavigationLink(destination: DetailScreen(item: item)) {
+            HStack(spacing: 12) {
+                PosterImageView(url: item.posterURL, mediaType: item.mediaType, width: 54, height: 72)
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.smallCornerRadius))
+                infoCol
+                Spacer()
+                bookmarkBtn
+            }
+            .padding(12)
+            .background(Color(.secondarySystemGroupedBackground))
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius))
         }
-        .padding(12)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius))
+        .buttonStyle(.plain)
     }
 
     private var infoCol: some View {

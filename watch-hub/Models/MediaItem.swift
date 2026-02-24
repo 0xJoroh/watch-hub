@@ -1,5 +1,83 @@
 import Foundation
 
+// MARK: - Cast Member
+struct CastMember: Identifiable, Codable, Hashable {
+    let id: Int
+    let name: String
+    let character: String
+    let profilePath: String?
+
+    var profileURL: String? {
+        profilePath.map { "https://image.tmdb.org/t/p/w185\($0)" }
+    }
+}
+
+// MARK: - Season
+struct TVSeason: Identifiable, Codable, Hashable {
+    let id: Int
+    let seasonNumber: Int
+    let name: String
+    let episodeCount: Int
+    let airDate: String?
+    let posterPath: String?
+
+    var posterURL: String? {
+        posterPath.map { "https://image.tmdb.org/t/p/w342\($0)" }
+    }
+
+    var airDateFormatted: String {
+        guard let airDate else { return "TBA" }
+        let fmt = DateFormatter(); fmt.dateFormat = "yyyy-MM-dd"
+        guard let d = fmt.date(from: airDate) else { return airDate }
+        let out = DateFormatter(); out.dateFormat = "MMM yyyy"
+        return out.string(from: d)
+    }
+}
+
+// MARK: - Episode
+struct TVEpisode: Identifiable, Codable, Hashable {
+    let id: Int
+    let name: String
+    let episodeNumber: Int
+    let overview: String
+    let airDate: String?
+    let stillPath: String?
+    let runtime: Int?
+
+    var stillURL: String? {
+        stillPath.map { "https://image.tmdb.org/t/p/w300\($0)" }
+    }
+
+    var airDateFormatted: String {
+        guard let airDate else { return "TBA" }
+        let fmt = DateFormatter(); fmt.dateFormat = "yyyy-MM-dd"
+        guard let d = fmt.date(from: airDate) else { return airDate }
+        let out = DateFormatter(); out.dateFormat = "MMM d, yyyy"
+        return out.string(from: d)
+    }
+}
+
+// MARK: - MediaDetail
+struct MediaDetail {
+    let item: MediaItem
+    let tagline: String
+    let runtime: Int?           // minutes (movies)
+    let numberOfSeasons: Int?   // tv
+    let numberOfEpisodes: Int?  // tv
+    let cast: [CastMember]
+    let seasons: [TVSeason]
+    let genres: [String]
+    let status: String
+    let homepage: String?
+
+    var runtimeFormatted: String? {
+        guard let r = runtime, r > 0 else { return nil }
+        let h = r / 60; let m = r % 60
+        if h > 0 { return "\(h)h \(m)m" }
+        return "\(m)m"
+    }
+}
+
 enum MediaType: String, Codable, CaseIterable {
     case movie
     case tvShow

@@ -91,7 +91,8 @@ struct HomeScreen: View {
     // MARK: - Spotlight (Upcoming)
     private var spotlightSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(title: "Coming Soon", icon: "clock.fill", color: .accentRose)
+            SectionHeader(title: "Coming Soon", icon: "clock.fill", color: .accentRose,
+                destination: AnyView(MediaListScreen(title: "Coming Soon", items: mediaVM.upcoming)))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 14) {
                     ForEach(mediaVM.upcoming.prefix(8)) { item in
@@ -110,7 +111,8 @@ struct HomeScreen: View {
     // MARK: - Trending
     private var trendingSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(title: "Trending Now", icon: "flame.fill", color: .accentRose)
+            SectionHeader(title: "Trending Now", icon: "flame.fill", color: .accentRose,
+                destination: AnyView(MediaListScreen(title: "Trending Now", items: mediaVM.trending)))
             VStack(spacing: 10) {
                 ForEach(Array(mediaVM.trending.prefix(5).enumerated()), id: \.element.id) { idx, item in
                     NavigationLink(destination: DetailScreen(item: item)) {
@@ -153,6 +155,7 @@ struct SectionHeader: View {
     let title: String
     let icon: String
     let color: Color
+    var destination: AnyView? = nil
 
     var body: some View {
         HStack(spacing: 8) {
@@ -163,12 +166,28 @@ struct SectionHeader: View {
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(.white)
             Spacer()
-            Text("See All")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.subtitleGray)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(Color.subtitleGray)
+            if let dest = destination {
+                NavigationLink(destination: dest) {
+                    HStack(spacing: 3) {
+                        Text("See All")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.subtitleGray)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(Color.subtitleGray)
+                    }
+                }
+                .buttonStyle(.plain)
+            } else {
+                HStack(spacing: 3) {
+                    Text("See All")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.subtitleGray)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(Color.subtitleGray)
+                }
+            }
         }
         .padding(.horizontal, 20)
     }

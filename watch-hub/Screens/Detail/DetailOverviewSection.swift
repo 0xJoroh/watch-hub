@@ -15,13 +15,12 @@ struct DetailOverviewSection: View {
                     .font(.headline.weight(.bold))
                     .foregroundStyle(.white)
             }
-            .padding(.horizontal, 20)
 
             Text(overview)
                 .font(.subheadline)
                 .foregroundStyle(Color.subtitleGray)
                 .lineLimit(expanded ? nil : 4)
-                .padding(.horizontal, 20)
+                .fixedSize(horizontal: false, vertical: true)
                 .animation(.easeInOut(duration: 0.2), value: expanded)
 
             Button {
@@ -34,7 +33,6 @@ struct DetailOverviewSection: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Color.accentCyan)
             }
-            .padding(.horizontal, 20)
         }
     }
 }

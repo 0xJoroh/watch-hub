@@ -4,6 +4,7 @@ import AuthenticationServices
 struct SignInScreen: View {
     @EnvironmentObject var auth: AuthManager
     @FocusState private var emailFocused: Bool
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ZStack {
@@ -19,10 +20,21 @@ struct SignInScreen: View {
                 .padding(.horizontal, 28)
             }
         }
+        .interactiveDismissDisabled(false)
     }
 
     private var headerArea: some View {
         VStack(spacing: 14) {
+            HStack {
+                Spacer()
+                Button { auth.continueAsGuest() } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(Color.textSecondary)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.top, 24)
             ZStack {
                 Circle()
                     .fill(Color.accentGold.opacity(0.10))
@@ -31,15 +43,15 @@ struct SignInScreen: View {
                     .font(.system(size: 34))
                     .foregroundStyle(LinearGradient.warmGlow)
             }
-            Text("Welcome Back")
-                .font(.system(size: 28, weight: .black, design: .rounded))
+            Text("Welcome to WatchHub")
+                .font(.system(size: 26, weight: .black, design: .rounded))
                 .foregroundStyle(.white)
-            Text("Sign in to sync your watchlist")
+            Text("Sign in to sync your watchlist across devices")
                 .font(.subheadline)
                 .foregroundStyle(Color.textSecondary)
+                .multilineTextAlignment(.center)
         }
-        .padding(.top, 80)
-        .padding(.bottom, 40)
+        .padding(.bottom, 36)
     }
 
     private var emailSection: some View {
@@ -124,27 +136,11 @@ struct SignInScreen: View {
     }
 
     private var footerText: some View {
-        VStack(spacing: 20) {
-            Button(action: auth.continueAsGuest) {
-                HStack(spacing: 6) {
-                    Image(systemName: "person.crop.circle.dashed")
-                        .font(.subheadline)
-                    Text("Continue as Guest")
-                        .font(.subheadline.weight(.semibold))
-                }
-                .foregroundStyle(Color.textSecondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(Color.white.opacity(0.05), in: Capsule())
-                .overlay(Capsule().stroke(Color.white.opacity(0.08), lineWidth: 1))
-            }
-
-            Text("By continuing, you agree to our Terms of Service and Privacy Policy.")
-                .font(.caption2)
-                .foregroundStyle(Color.textSecondary.opacity(0.7))
-                .multilineTextAlignment(.center)
-        }
-        .padding(.top, 20)
-        .padding(.bottom, 40)
+        Text("By continuing, you agree to our Terms of Service and Privacy Policy.")
+            .font(.caption2)
+            .foregroundStyle(Color.textSecondary.opacity(0.7))
+            .multilineTextAlignment(.center)
+            .padding(.top, 20)
+            .padding(.bottom, 40)
     }
 }

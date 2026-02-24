@@ -25,23 +25,33 @@ struct WatchHubApp: App {
 struct RootRouter: View {
     @EnvironmentObject var auth: AuthManager
 
+    private var showAuthSheet: Bool {
+        auth.authState == .signIn || auth.authState == .otpVerify || auth.authState == .onboarding
+    }
+
     var body: some View {
         Group {
-            switch auth.authState {
-            case .splash:
+            if auth.authState == .splash {
                 SplashScreen()
-            case .onboarding:
-                OnboardingScreen()
-            case .signIn:
-                SignInScreen()
-            case .otpVerify:
-                OTPVerifyScreen()
-            case .authenticated:
+            } else {
                 MainTabView()
-            case .guest:
-                MainTabView()
+                    .sheet(isPresented: .constant(showAuthSheet)) {
+                        authSheetContent
+                    }
             }
         }
         .animation(.easeInOut(duration: 0.35), value: auth.authState)
+    }
+
+    @ViewBuilder
+    private var authSheetContent: some View {
+        switch auth.authState {
+        case .signIn:
+            SignInScreen()
+        case .otpVerify:
+            OTPVerifyScreen()
+        default:
+            SignInScreen()
+        }
     }
 }

@@ -12,7 +12,9 @@ enum SupabaseService {
         return AuthClient(
             url: url,
             headers: headers,
-            localStorage: localStorage
+            flowType: .pkce,
+            localStorage: localStorage,
+            logger: nil
         )
     }()
 }

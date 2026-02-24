@@ -10,6 +10,7 @@ struct HeroCarouselSection: View {
                 ForEach(Array(items.prefix(5).enumerated()), id: \.element.id) { idx, item in
                     HeroCard(item: item)
                         .tag(idx)
+                        .padding(.horizontal, 20)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
@@ -41,7 +42,6 @@ struct HeroCard: View {
             }
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 20)
     }
 
     private var heroBackground: some View {

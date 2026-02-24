@@ -33,16 +33,15 @@ final class AuthManager: ObservableObject {
                 self.currentUser = user
                 self.authState = .authenticated
             } else {
-                let hasSeen = UserDefaults.standard.bool(forKey: hasSeenOnboardingKey)
-                self.authState = hasSeen ? .signIn : .splash
+                // Always start as guest — user can sign in from Settings
+                self.authState = .guest
             }
         }
     }
 
     func finishSplash() {
-        let hasSeen = UserDefaults.standard.bool(forKey: hasSeenOnboardingKey)
         withAnimation(.easeInOut(duration: 0.5)) {
-            authState = hasSeen ? .signIn : .onboarding
+            authState = .guest
         }
     }
 
@@ -177,7 +176,7 @@ final class AuthManager: ObservableObject {
             self.email = ""
             self.otpCode = ""
             self.errorMessage = nil
-            withAnimation(.easeInOut(duration: 0.4)) { self.authState = .signIn }
+            withAnimation(.easeInOut(duration: 0.4)) { self.authState = .guest }
         }
     }
 
@@ -193,7 +192,7 @@ final class AuthManager: ObservableObject {
     }
 
     // MARK: - Helpers
-    private func mapUser(_ user: Supabase.User) -> AppUser {
+    private func mapUser(_ user: User) -> AppUser {
         let meta = user.userMetadata
         let name = meta["full_name"]?.value as? String
             ?? meta["name"]?.value as? String

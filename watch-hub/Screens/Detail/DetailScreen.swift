@@ -50,19 +50,22 @@ struct DetailScreen: View {
             VStack(spacing: 0) {
                 DetailHeroSection(detail: detail)
                     .environmentObject(store)
-                VStack(spacing: 22) {
+                VStack(alignment: .leading, spacing: 22) {
                     DetailInfoBar(detail: detail)
                     if !detail.item.overview.isEmpty {
                         DetailOverviewSection(overview: detail.item.overview, tagline: detail.tagline)
+                            .padding(.horizontal, 20)
                     }
                     if !detail.cast.isEmpty {
                         DetailCastSection(cast: detail.cast)
                     }
                     if !detail.seasons.isEmpty {
                         DetailSeasonsSection(seasons: detail.seasons)
+                            .padding(.horizontal, 20)
                     }
                     Spacer(minLength: 100)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 22)
             }
         }

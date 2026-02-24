@@ -84,21 +84,23 @@ struct DetailHeroSection: View {
     }
 
     private var metaRow: some View {
-        HStack(spacing: 10) {
-            if item.rating > 0 {
-                HStack(spacing: 4) {
-                    Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption)
-                    Text(item.formattedRating).font(.subheadline.weight(.bold)).foregroundStyle(.white)
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                if item.rating > 0 {
+                    HStack(spacing: 4) {
+                        Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption)
+                        Text(item.formattedRating).font(.subheadline.weight(.bold)).foregroundStyle(.white)
+                    }
                 }
-            }
-            if let r = detail.runtimeFormatted, !r.isEmpty {
-                metaPill(r)
-            }
-            if let s = detail.numberOfSeasons {
-                metaPill("\(s) Season\(s == 1 ? "" : "s")")
-            }
-            if !detail.status.isEmpty {
-                statusBadge(detail.status)
+                if let r = detail.runtimeFormatted, !r.isEmpty {
+                    metaPill(r)
+                }
+                if let s = detail.numberOfSeasons {
+                    metaPill("\(s) Season\(s == 1 ? "" : "s")")
+                }
+                if !detail.status.isEmpty {
+                    statusBadge(detail.status)
+                }
             }
         }
     }

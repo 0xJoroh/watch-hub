@@ -30,6 +30,7 @@
 		A5C2EE448BA2BDC56D66ECC7 /* DetailCastSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 237297C069E6FEB915169706 /* DetailCastSection.swift */; };
 		A9FCC847DF6B6E755203EEA1 /* TrendingNowSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE5529092D55675965C53FF /* TrendingNowSection.swift */; };
 		BB902CFFFECF3FE880FB4D5A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3117F6F1F73E30BE6CD41724 /* Assets.xcassets */; };
+		C6F582A83597C8795190F1F5 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3CDE41A9CC57F75CE384FDE /* NotificationService.swift */; };
 		E0169F6D709B9B766674528F /* TMDBService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91930D5A5E44B24A9075401F /* TMDBService.swift */; };
 		EA905C9A99CC3AFEE1941DB6 /* HeroCarouselSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = E44B1564E1ED533E9586504A /* HeroCarouselSection.swift */; };
 		EE709A91E57F7D1CC9591814 /* DetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E7A12F97FD0170F2743E6A1 /* DetailScreen.swift */; };
@@ -59,6 +60,8 @@
 		BBBADE6DA8A5094535675580 /* DetailSeasonsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailSeasonsSection.swift; sourceTree = "<group>"; };
 		BE3518A6040B175E9A1E95E7 /* SearchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchScreen.swift; sourceTree = "<group>"; };
 		D75E1FC67B631A9E3F21D0C8 /* WatchlistScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistScreen.swift; sourceTree = "<group>"; };
+		E2699DD967652FE2B2290C12 /* WatchHub.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WatchHub.entitlements; sourceTree = "<group>"; };
+		E3CDE41A9CC57F75CE384FDE /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		E44B1564E1ED533E9586504A /* HeroCarouselSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroCarouselSection.swift; sourceTree = "<group>"; };
 		EA0806688089FC4ED1B22D4E /* DetailInfoBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailInfoBar.swift; sourceTree = "<group>"; };
 		EBFAEDD660EFFD0A5F7DE8EC /* WatchlistStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistStore.swift; sourceTree = "<group>"; };
@@ -157,6 +160,7 @@
 				3117F6F1F73E30BE6CD41724 /* Assets.xcassets */,
 				49DBF3DDE5F53AFA49637991 /* Info.plist */,
 				4BD65A04E317D5438C077451 /* LaunchScreen.storyboard */,
+				E2699DD967652FE2B2290C12 /* WatchHub.entitlements */,
 				0B50F0B20BB727662F218470 /* App */,
 				D9D2A91DD4886C61FDDA7847 /* Components */,
 				B7628D92881C2D3A56B50A11 /* Models */,
@@ -211,6 +215,7 @@
 		EC788F211E14F78FCA57DD40 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				E3CDE41A9CC57F75CE384FDE /* NotificationService.swift */,
 				91930D5A5E44B24A9075401F /* TMDBService.swift */,
 			);
 			path = Services;
@@ -296,6 +301,7 @@
 				3A7807B150A4A7C9154D021E /* MainTabView.swift in Sources */,
 				948959BE864D6F6F1247E1D2 /* MediaItem.swift in Sources */,
 				629B1F89C40BE82392EDE35B /* MediaViewModel.swift in Sources */,
+				C6F582A83597C8795190F1F5 /* NotificationService.swift in Sources */,
 				5D4025EC4DBD328C743995ED /* PosterImageView.swift in Sources */,
 				62417EE7FA9B5738C597F16C /* QuickFilterBar.swift in Sources */,
 				F5D8DFC12CC899CD6EC62E08 /* SampleData.swift in Sources */,
@@ -344,6 +350,7 @@
 		7D63424B34C667381911264D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "watch-hub/WatchHub.entitlements";
 				INFOPLIST_FILE = "watch-hub/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			};
@@ -352,6 +359,7 @@
 		91373D533A633EDC51AD6E6B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "watch-hub/WatchHub.entitlements";
 				INFOPLIST_FILE = "watch-hub/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			};

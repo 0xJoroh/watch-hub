@@ -77,7 +77,8 @@ final class TMDBService {
             item: updatedItem, tagline: r.tagline ?? "",
             runtime: r.runtime, numberOfSeasons: nil, numberOfEpisodes: nil,
             cast: Array(cast), seasons: [], genres: genres,
-            status: r.status ?? "", homepage: r.homepage
+            status: r.status ?? "", homepage: r.homepage,
+            nextEpisodeAirDate: nil
         )
     }
 
@@ -102,12 +103,25 @@ final class TMDBService {
             return TVSeason(id: s.id, seasonNumber: s.season_number, name: s.name,
                             episodeCount: s.episode_count ?? 0, airDate: s.air_date, posterPath: s.poster_path)
         }
+        // Format next air date if available
+        var nextAirFormatted: String? = nil
+        if let nextAir = r.next_episode_to_air?.air_date {
+            let fmt = DateFormatter(); fmt.dateFormat = "yyyy-MM-dd"
+            if let d = fmt.date(from: nextAir) {
+                let out = DateFormatter(); out.dateFormat = "MMM d, yyyy"
+                nextAirFormatted = out.string(from: d)
+            } else {
+                nextAirFormatted = nextAir
+            }
+        }
+
         return MediaDetail(
             item: updatedItem, tagline: r.tagline ?? "",
             runtime: r.episode_run_time?.first, numberOfSeasons: r.number_of_seasons,
             numberOfEpisodes: r.number_of_episodes,
             cast: Array(cast), seasons: seasons, genres: genres,
-            status: r.status ?? "", homepage: r.homepage
+            status: r.status ?? "", homepage: r.homepage,
+            nextEpisodeAirDate: nextAirFormatted
         )
     }
 
@@ -212,6 +226,13 @@ private struct TMDBMovieDetail: Decodable {
     let credits: TMDBCreditsWrapper?
 }
 
+private struct TMDBNextEpisode: Decodable {
+    let air_date: String?
+    let name: String?
+    let episode_number: Int?
+    let season_number: Int?
+}
+
 private struct TMDBTVDetail: Decodable {
     let overview: String?
     let tagline: String?
@@ -223,6 +244,7 @@ private struct TMDBTVDetail: Decodable {
     let genres: [TMDBGenre]
     let credits: TMDBCreditsWrapper?
     let seasons: [TMDBSeason]?
+    let next_episode_to_air: TMDBNextEpisode?
 }
 
 private struct TMDBSeason: Decodable {

@@ -23,6 +23,10 @@ targets:
     deploymentTarget: '17.0'
     sources:
       - path: watch-hub
+    entitlements:
+      path: watch-hub/WatchHub.entitlements
+      properties:
+        aps-environment: development
     info:
       path: watch-hub/Info.plist
       properties:
@@ -37,6 +41,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleIconName: AppIcon
         ITSAppUsesNonExemptEncryption: false
+        NSUserNotificationUsageDescription: "WatchHub sends you alerts when new episodes of your tracked shows are available."
         TMDB_API_KEY: $(TMDB_API_KEY)
         LSRequiresIPhoneOS: true
         UIApplicationSupportsIndirectInputEvents: true

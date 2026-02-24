@@ -134,7 +134,9 @@ struct DetailHeroSection: View {
     }
 
     private var notifyButton: some View {
-        Button { store.toggleNotification(for: item) } label: {
+        Button {
+            store.toggleNotification(for: item, nextAirDate: detail.nextEpisodeAirDate)
+        } label: {
             Image(systemName: notifOn ? "bell.fill" : "bell.slash")
                 .font(.body)
                 .foregroundStyle(notifOn ? .yellow : .white.opacity(0.6))

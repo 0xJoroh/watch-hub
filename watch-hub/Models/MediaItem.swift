@@ -69,6 +69,7 @@ struct MediaDetail {
     let genres: [String]
     let status: String
     let homepage: String?
+    let nextEpisodeAirDate: String?
 
     var runtimeFormatted: String? {
         guard let r = runtime, r > 0 else { return nil }

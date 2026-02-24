@@ -10,7 +10,6 @@ struct HeroCarouselSection: View {
                 ForEach(Array(items.prefix(5).enumerated()), id: \.element.id) { idx, item in
                     HeroCard(item: item)
                         .tag(idx)
-                        .padding(.horizontal, 20)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
@@ -27,18 +26,22 @@ struct HeroCard: View {
 
     var body: some View {
         NavigationLink(destination: DetailScreen(item: item)) {
-            ZStack(alignment: .bottom) {
-                heroBackground
-                gradientOverlay
-                cardContent
+            GeometryReader { geo in
+                ZStack(alignment: .bottom) {
+                    heroBackground
+                    gradientOverlay
+                    cardContent
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+                .clipShape(RoundedRectangle(cornerRadius: 24))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24)
+                        .stroke(Color.white.opacity(0.10), lineWidth: 0.8)
+                )
             }
-            .clipShape(RoundedRectangle(cornerRadius: 24))
-            .overlay(
-                RoundedRectangle(cornerRadius: 24)
-                    .stroke(Color.white.opacity(0.10), lineWidth: 0.8)
-            )
         }
         .buttonStyle(.plain)
+        .padding(.horizontal, 20)
     }
 
     private var heroBackground: some View {
@@ -121,9 +124,9 @@ struct HeroCard: View {
                 ForEach(item.genres.prefix(2), id: \.self) { g in
                     Text(g)
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Color.accentCyan)
+                        .foregroundStyle(Color.accentGold)
                         .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(Color.accentCyan.opacity(0.15), in: Capsule())
+                        .background(Color.accentGold.opacity(0.15), in: Capsule())
                 }
             }
             Spacer()
@@ -142,7 +145,7 @@ struct HeroCard: View {
         .foregroundStyle(.black)
         .padding(.horizontal, 20)
         .padding(.vertical, 11)
-        .background(LinearGradient.purpleCyan, in: Capsule())
+        .background(LinearGradient.warmGlow, in: Capsule())
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -165,7 +168,7 @@ struct PillPageIndicator: View {
             ForEach(0..<count, id: \.self) { i in
                 Capsule()
                     .fill(i == current
-                          ? LinearGradient.purpleCyan
+                          ? LinearGradient.warmGlow
                           : LinearGradient(colors: [Color.white.opacity(0.2)], startPoint: .top, endPoint: .bottom))
                     .frame(width: i == current ? 22 : 6, height: 6)
                     .animation(.spring(response: 0.3, dampingFraction: 0.7), value: current)

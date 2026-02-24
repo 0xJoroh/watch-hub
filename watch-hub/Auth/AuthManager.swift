@@ -2,11 +2,11 @@ import SwiftUI
 import AuthenticationServices
 
 // MARK: - Auth State
-enum AuthState {
-    case splash, onboarding, signIn, magicLink, authenticated
+enum AuthState: Equatable {
+    case splash, onboarding, signIn, otpVerify, authenticated
 }
 
-// MARK: - Auth Manager (Local mock — no backend)
+// MARK: - Auth Manager
 @MainActor
 final class AuthManager: ObservableObject {
     static let shared = AuthManager()
@@ -16,7 +16,8 @@ final class AuthManager: ObservableObject {
     @Published var email = ""
     @Published var isLoading = false
     @Published var errorMessage: String?
-    @Published var magicLinkSent = false
+    @Published var otpCode = ""
+    @Published var generatedOTP = ""
 
     private let hasSeenOnboardingKey = "hasSeenOnboarding"
     private let isLoggedInKey = "isLoggedIn"
@@ -24,17 +25,15 @@ final class AuthManager: ObservableObject {
     private let userEmailKey = "userEmail"
     private let userAvatarKey = "userAvatar"
 
-    init() {
-        checkInitialState()
-    }
+    init() { checkInitialState() }
 
     private func checkInitialState() {
         let loggedIn = UserDefaults.standard.bool(forKey: isLoggedInKey)
         if loggedIn {
             let name = UserDefaults.standard.string(forKey: userNameKey) ?? "Cinephile"
-            let email = UserDefaults.standard.string(forKey: userEmailKey) ?? ""
+            let em = UserDefaults.standard.string(forKey: userEmailKey) ?? ""
             let avatar = UserDefaults.standard.string(forKey: userAvatarKey)
-            currentUser = AppUser(name: name, email: email, avatarURL: avatar, provider: .email)
+            currentUser = AppUser(name: name, email: em, avatarURL: avatar, provider: .email)
             authState = .authenticated
         } else {
             let hasSeen = UserDefaults.standard.bool(forKey: hasSeenOnboardingKey)
@@ -56,29 +55,53 @@ final class AuthManager: ObservableObject {
         }
     }
 
-    // MARK: - Email Magic Link
-    func sendMagicLink() {
-        guard !email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            errorMessage = "Please enter your email"
+    // MARK: - Email OTP
+    func sendOTP() {
+        let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.contains("@") else {
+            errorMessage = "Please enter a valid email"
             return
         }
         isLoading = true
         errorMessage = nil
-        // Simulate network
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+        otpCode = ""
+        // Generate a 6-digit code (in production this would be server-side)
+        let code = String(format: "%06d", Int.random(in: 0...999999))
+        generatedOTP = code
+        NSLog("[Auth] OTP generated for %@: %@", trimmed, code)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
             self?.isLoading = false
-            self?.magicLinkSent = true
-            self?.authState = .magicLink
+            withAnimation(.easeInOut(duration: 0.4)) {
+                self?.authState = .otpVerify
+            }
         }
     }
 
-    func confirmMagicLink() {
-        isLoading = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
-            guard let self else { return }
-            let user = AppUser(name: self.nameFromEmail(self.email), email: self.email, avatarURL: nil, provider: .email)
-            self.completeLogin(user)
+    func verifyOTP() {
+        guard otpCode.count == 6 else {
+            errorMessage = "Enter the full 6-digit code"
+            return
         }
+        isLoading = true
+        errorMessage = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+            guard let self else { return }
+            if self.otpCode == self.generatedOTP {
+                let user = AppUser(name: self.nameFromEmail(self.email), email: self.email, avatarURL: nil, provider: .email)
+                self.completeLogin(user)
+            } else {
+                self.isLoading = false
+                self.errorMessage = "Invalid code. Please try again."
+            }
+        }
+    }
+
+    func resendOTP() {
+        let code = String(format: "%06d", Int.random(in: 0...999999))
+        generatedOTP = code
+        otpCode = ""
+        errorMessage = nil
+        NSLog("[Auth] OTP resent: %@", code)
     }
 
     // MARK: - Apple Sign In
@@ -117,7 +140,9 @@ final class AuthManager: ObservableObject {
         UserDefaults.standard.set(false, forKey: isLoggedInKey)
         currentUser = nil
         email = ""
-        magicLinkSent = false
+        otpCode = ""
+        generatedOTP = ""
+        errorMessage = nil
         withAnimation(.easeInOut(duration: 0.4)) {
             authState = .signIn
         }

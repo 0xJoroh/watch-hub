@@ -68,8 +68,8 @@ final class MediaViewModel: ObservableObject {
         selectedGenreId = id
         discoverTab = type
         guard let genreId = id else {
-            genreResults = []
-            isLoadingGenre = false
+            // When "All" is tapped, load popular
+            Task { await loadPopular(type: type) }
             return
         }
         genreTask = Task {
@@ -83,6 +83,17 @@ final class MediaViewModel: ObservableObject {
                 if !Task.isCancelled { NSLog("[MediaVM] genre fetch error: \(error)") }
             }
         }
+    }
+
+    func loadPopular(type: TMDBMediaType) async {
+        isLoadingGenre = true
+        do {
+            let results = try await service.fetchPopular(type: type)
+            genreResults = results
+        } catch {
+            NSLog("[MediaVM] loadPopular error: \(error)")
+        }
+        isLoadingGenre = false
     }
 
     func search(query: String) {

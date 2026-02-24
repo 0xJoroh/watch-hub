@@ -21,7 +21,6 @@ struct SignInScreen: View {
         }
     }
 
-    // MARK: - Header
     private var headerArea: some View {
         VStack(spacing: 14) {
             ZStack {
@@ -43,7 +42,6 @@ struct SignInScreen: View {
         .padding(.bottom, 40)
     }
 
-    // MARK: - Email
     private var emailSection: some View {
         VStack(spacing: 14) {
             HStack(spacing: 12) {
@@ -65,12 +63,12 @@ struct SignInScreen: View {
                     .stroke(emailFocused ? Color.accentGold.opacity(0.6) : Color.white.opacity(0.08), lineWidth: 1)
             )
 
-            Button(action: auth.sendMagicLink) {
+            Button(action: auth.sendOTP) {
                 HStack(spacing: 8) {
                     if auth.isLoading {
                         ProgressView().tint(.black).scaleEffect(0.8)
                     }
-                    Text("Continue with Email")
+                    Text("Send Verification Code")
                         .font(.headline.weight(.bold))
                 }
                 .foregroundStyle(.black)
@@ -89,7 +87,6 @@ struct SignInScreen: View {
         }
     }
 
-    // MARK: - Divider
     private var dividerRow: some View {
         HStack(spacing: 16) {
             Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1)
@@ -99,7 +96,6 @@ struct SignInScreen: View {
         .padding(.vertical, 28)
     }
 
-    // MARK: - Social Buttons
     private var socialButtons: some View {
         VStack(spacing: 12) {
             SignInWithAppleButton(.signIn) { request in
@@ -127,7 +123,6 @@ struct SignInScreen: View {
         }
     }
 
-    // MARK: - Footer
     private var footerText: some View {
         Text("By continuing, you agree to our Terms of Service and Privacy Policy.")
             .font(.caption2)

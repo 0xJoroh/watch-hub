@@ -34,12 +34,12 @@ struct RootRouter: View {
                 OnboardingScreen()
             case .signIn:
                 SignInScreen()
-            case .magicLink:
-                MagicLinkScreen()
+            case .otpVerify:
+                OTPVerifyScreen()
             case .authenticated:
                 MainTabView()
             }
         }
-        .animation(.easeInOut(duration: 0.35), value: auth.authState == .authenticated)
+        .animation(.easeInOut(duration: 0.35), value: auth.authState)
     }
 }

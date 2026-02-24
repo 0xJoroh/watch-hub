@@ -1,0 +1,337 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		203B608ECE59EBB1F220AA0F /* SearchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE3518A6040B175E9A1E95E7 /* SearchScreen.swift */; };
+		2594DBF41AE8991CC9C19EBF /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 577950055DBDB6C8F2350129 /* SettingsScreen.swift */; };
+		368BE7D1FA1EC898928B46B9 /* ContinueWatchingSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06612CA49EC6831F4C7B58E9 /* ContinueWatchingSection.swift */; };
+		3A7807B150A4A7C9154D021E /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9D5B508F9FB5D69D88A8FE7 /* MainTabView.swift */; };
+		3C2DECD8AD52DFD6415105A0 /* WatchHubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 187CD3BEF0811E78E559B9CB /* WatchHubApp.swift */; };
+		41C735F8BAC57AD1B4BDB8E8 /* WatchlistScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D75E1FC67B631A9E3F21D0C8 /* WatchlistScreen.swift */; };
+		62417EE7FA9B5738C597F16C /* QuickFilterBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95E2F82FF9EF2FD2711C7C09 /* QuickFilterBar.swift */; };
+		650C26F1FB89A8EAA6324E0B /* WatchlistStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBFAEDD660EFFD0A5F7DE8EC /* WatchlistStore.swift */; };
+		8430A2CB3DEBBCA50785E769 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04BE4521EDF21D0B00E8AB8E /* AppTheme.swift */; };
+		93D744FAD4A4132B1ACE9457 /* HomeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4783F73CF18289240D1287 /* HomeScreen.swift */; };
+		948959BE864D6F6F1247E1D2 /* MediaItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42F4AD5A78CB7FDCB4BB724F /* MediaItem.swift */; };
+		982623BD04250905D97EBE69 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4BD65A04E317D5438C077451 /* LaunchScreen.storyboard */; };
+		9E86628B3138212FCDEA47A5 /* UpcomingReleasesSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF36A399634820918D4F3AB7 /* UpcomingReleasesSection.swift */; };
+		A9FCC847DF6B6E755203EEA1 /* TrendingNowSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE5529092D55675965C53FF /* TrendingNowSection.swift */; };
+		BB902CFFFECF3FE880FB4D5A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3117F6F1F73E30BE6CD41724 /* Assets.xcassets */; };
+		EA905C9A99CC3AFEE1941DB6 /* HeroCarouselSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = E44B1564E1ED533E9586504A /* HeroCarouselSection.swift */; };
+		F5D8DFC12CC899CD6EC62E08 /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 051386C36A8CF4C4205682D5 /* SampleData.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		04BE4521EDF21D0B00E8AB8E /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		051386C36A8CF4C4205682D5 /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
+		06612CA49EC6831F4C7B58E9 /* ContinueWatchingSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContinueWatchingSection.swift; sourceTree = "<group>"; };
+		187CD3BEF0811E78E559B9CB /* WatchHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchHubApp.swift; sourceTree = "<group>"; };
+		3117F6F1F73E30BE6CD41724 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		42F4AD5A78CB7FDCB4BB724F /* MediaItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaItem.swift; sourceTree = "<group>"; };
+		49DBF3DDE5F53AFA49637991 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		577950055DBDB6C8F2350129 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
+		82B0043DD59D17683B11F086 /* watch-hub.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "watch-hub.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		95E2F82FF9EF2FD2711C7C09 /* QuickFilterBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickFilterBar.swift; sourceTree = "<group>"; };
+		A99935268762AEF30DB9E9E3 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		A9D5B508F9FB5D69D88A8FE7 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		BE3518A6040B175E9A1E95E7 /* SearchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchScreen.swift; sourceTree = "<group>"; };
+		D75E1FC67B631A9E3F21D0C8 /* WatchlistScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistScreen.swift; sourceTree = "<group>"; };
+		E44B1564E1ED533E9586504A /* HeroCarouselSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroCarouselSection.swift; sourceTree = "<group>"; };
+		EBFAEDD660EFFD0A5F7DE8EC /* WatchlistStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistStore.swift; sourceTree = "<group>"; };
+		ED4783F73CF18289240D1287 /* HomeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreen.swift; sourceTree = "<group>"; };
+		FF36A399634820918D4F3AB7 /* UpcomingReleasesSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpcomingReleasesSection.swift; sourceTree = "<group>"; };
+		FFE5529092D55675965C53FF /* TrendingNowSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendingNowSection.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		03B1F1433DC1E0623E452473 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				04BE4521EDF21D0B00E8AB8E /* AppTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		0B50F0B20BB727662F218470 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A9D5B508F9FB5D69D88A8FE7 /* MainTabView.swift */,
+				187CD3BEF0811E78E559B9CB /* WatchHubApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		2CF952E606E7DD4AA72226A0 /* Screens */ = {
+			isa = PBXGroup;
+			children = (
+				98E6655EE4EB6877728498EC /* Home */,
+				38A62A8F949A0F7C169F0DB9 /* Search */,
+				4089A31297D2B139A88FB708 /* Settings */,
+				56D7F868F80305D3AD7F7366 /* Watchlist */,
+			);
+			path = Screens;
+			sourceTree = "<group>";
+		};
+		38A62A8F949A0F7C169F0DB9 /* Search */ = {
+			isa = PBXGroup;
+			children = (
+				BE3518A6040B175E9A1E95E7 /* SearchScreen.swift */,
+			);
+			path = Search;
+			sourceTree = "<group>";
+		};
+		4089A31297D2B139A88FB708 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				577950055DBDB6C8F2350129 /* SettingsScreen.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		56D7F868F80305D3AD7F7366 /* Watchlist */ = {
+			isa = PBXGroup;
+			children = (
+				D75E1FC67B631A9E3F21D0C8 /* WatchlistScreen.swift */,
+			);
+			path = Watchlist;
+			sourceTree = "<group>";
+		};
+		5B6072FABC7390549804C5B3 = {
+			isa = PBXGroup;
+			children = (
+				A25274298358A313865BDEA7 /* watch-hub */,
+				A005781F2C792444B069ED98 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		98E6655EE4EB6877728498EC /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				06612CA49EC6831F4C7B58E9 /* ContinueWatchingSection.swift */,
+				E44B1564E1ED533E9586504A /* HeroCarouselSection.swift */,
+				ED4783F73CF18289240D1287 /* HomeScreen.swift */,
+				95E2F82FF9EF2FD2711C7C09 /* QuickFilterBar.swift */,
+				FFE5529092D55675965C53FF /* TrendingNowSection.swift */,
+				FF36A399634820918D4F3AB7 /* UpcomingReleasesSection.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		A005781F2C792444B069ED98 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				82B0043DD59D17683B11F086 /* watch-hub.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A25274298358A313865BDEA7 /* watch-hub */ = {
+			isa = PBXGroup;
+			children = (
+				3117F6F1F73E30BE6CD41724 /* Assets.xcassets */,
+				49DBF3DDE5F53AFA49637991 /* Info.plist */,
+				4BD65A04E317D5438C077451 /* LaunchScreen.storyboard */,
+				0B50F0B20BB727662F218470 /* App */,
+				B7628D92881C2D3A56B50A11 /* Models */,
+				2CF952E606E7DD4AA72226A0 /* Screens */,
+				C22DF11ECC713EBF685F5BB9 /* Store */,
+				03B1F1433DC1E0623E452473 /* Theme */,
+			);
+			path = "watch-hub";
+			sourceTree = "<group>";
+		};
+		B7628D92881C2D3A56B50A11 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				42F4AD5A78CB7FDCB4BB724F /* MediaItem.swift */,
+				051386C36A8CF4C4205682D5 /* SampleData.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C22DF11ECC713EBF685F5BB9 /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				EBFAEDD660EFFD0A5F7DE8EC /* WatchlistStore.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BE11392635C1713764249487 /* watch-hub */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2D2F43891AF44BCC86F1E719 /* Build configuration list for PBXNativeTarget "watch-hub" */;
+			buildPhases = (
+				4DBB3970B1753808F908F3C7 /* Sources */,
+				198D8E6A9FC9FDABC60E063E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "watch-hub";
+			packageProductDependencies = (
+			);
+			productName = "watch-hub";
+			productReference = 82B0043DD59D17683B11F086 /* watch-hub.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8926B1752A626BCDFA70D626 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+			};
+			buildConfigurationList = 2465C691F5F0580A0FD2A83A /* Build configuration list for PBXProject "watch-hub" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 5B6072FABC7390549804C5B3;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BE11392635C1713764249487 /* watch-hub */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		198D8E6A9FC9FDABC60E063E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB902CFFFECF3FE880FB4D5A /* Assets.xcassets in Resources */,
+				982623BD04250905D97EBE69 /* LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4DBB3970B1753808F908F3C7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8430A2CB3DEBBCA50785E769 /* AppTheme.swift in Sources */,
+				368BE7D1FA1EC898928B46B9 /* ContinueWatchingSection.swift in Sources */,
+				EA905C9A99CC3AFEE1941DB6 /* HeroCarouselSection.swift in Sources */,
+				93D744FAD4A4132B1ACE9457 /* HomeScreen.swift in Sources */,
+				3A7807B150A4A7C9154D021E /* MainTabView.swift in Sources */,
+				948959BE864D6F6F1247E1D2 /* MediaItem.swift in Sources */,
+				62417EE7FA9B5738C597F16C /* QuickFilterBar.swift in Sources */,
+				F5D8DFC12CC899CD6EC62E08 /* SampleData.swift in Sources */,
+				203B608ECE59EBB1F220AA0F /* SearchScreen.swift in Sources */,
+				2594DBF41AE8991CC9C19EBF /* SettingsScreen.swift in Sources */,
+				A9FCC847DF6B6E755203EEA1 /* TrendingNowSection.swift in Sources */,
+				9E86628B3138212FCDEA47A5 /* UpcomingReleasesSection.swift in Sources */,
+				3C2DECD8AD52DFD6415105A0 /* WatchHubApp.swift in Sources */,
+				41C735F8BAC57AD1B4BDB8E8 /* WatchlistScreen.swift in Sources */,
+				650C26F1FB89A8EAA6324E0B /* WatchlistStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		4BD65A04E317D5438C077451 /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A99935268762AEF30DB9E9E3 /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		05924CACA428BB8851CFB486 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.watchhub;
+				PRODUCT_NAME = "watch-hub";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		7D63424B34C667381911264D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = "watch-hub/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+		91373D533A633EDC51AD6E6B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = "watch-hub/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
+		B564656F70E2F40B8976C5F6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.watchhub;
+				PRODUCT_NAME = "watch-hub";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2465C691F5F0580A0FD2A83A /* Build configuration list for PBXProject "watch-hub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				05924CACA428BB8851CFB486 /* Debug */,
+				B564656F70E2F40B8976C5F6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		2D2F43891AF44BCC86F1E719 /* Build configuration list for PBXNativeTarget "watch-hub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7D63424B34C667381911264D /* Debug */,
+				91373D533A633EDC51AD6E6B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8926B1752A626BCDFA70D626 /* Project object */;
+}

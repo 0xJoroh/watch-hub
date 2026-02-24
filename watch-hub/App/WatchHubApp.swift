@@ -29,13 +29,24 @@ struct RootRouter: View {
         auth.authState == .signIn || auth.authState == .otpVerify || auth.authState == .onboarding
     }
 
+    private var authSheetBinding: Binding<Bool> {
+        Binding(
+            get: { showAuthSheet },
+            set: { isVisible in
+                if !isVisible && showAuthSheet {
+                    auth.continueAsGuest()
+                }
+            }
+        )
+    }
+
     var body: some View {
         Group {
             if auth.authState == .splash {
                 SplashScreen()
             } else {
                 MainTabView()
-                    .sheet(isPresented: .constant(showAuthSheet)) {
+                    .sheet(isPresented: authSheetBinding) {
                         authSheetContent
                     }
             }

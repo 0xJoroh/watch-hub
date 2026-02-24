@@ -6,7 +6,7 @@ struct MainTabView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             TabView(selection: $selectedTab) {
-                NavigationStack { HomeScreen() }.tag(0).toolbar(.hidden, for: .tabBar)
+                NavigationStack { HomeScreen(selectedTab: $selectedTab) }.tag(0).toolbar(.hidden, for: .tabBar)
                 NavigationStack { SearchScreen() }.tag(1).toolbar(.hidden, for: .tabBar)
                 NavigationStack { WatchlistScreen() }.tag(2).toolbar(.hidden, for: .tabBar)
                 NavigationStack { SettingsScreen() }.tag(3).toolbar(.hidden, for: .tabBar)

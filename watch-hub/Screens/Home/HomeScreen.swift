@@ -3,7 +3,8 @@ import SwiftUI
 struct HomeScreen: View {
     @EnvironmentObject var store: WatchlistStore
     @EnvironmentObject var mediaVM: MediaViewModel
-    @State private var headerOpacity: Double = 0
+    @Binding var selectedTab: Int
+    @State private var headerOpacity: Double = 0.0
     @State private var showSearch = false
 
     var body: some View {
@@ -18,11 +19,6 @@ struct HomeScreen: View {
         }
         .ignoresSafeArea(edges: .top)
         .task { await mediaVM.loadHome() }
-        .sheet(isPresented: $showSearch) {
-            SearchSheetView()
-                .environmentObject(store)
-                .environmentObject(mediaVM)
-        }
     }
 
     private var darkBackground: some View {
@@ -48,6 +44,11 @@ struct HomeScreen: View {
                         .foregroundStyle(.white)
                         .frame(width: 36, height: 36)
                         .background(.ultraThinMaterial, in: Circle())
+                }
+                .sheet(isPresented: $showSearch) {
+                    SearchSheetView()
+                        .environmentObject(store)
+                        .environmentObject(mediaVM)
                 }
             }
             .padding(.horizontal, 20)
@@ -92,11 +93,10 @@ struct HomeScreen: View {
             }
             .background {
                 GeometryReader { geo in
-                    Color.clear.preference(key: ScrollOffsetKey.self, value: geo.frame(in: .named("scroll")).minY)
+                    Color.clear.preference(key: ScrollOffsetKey.self, value: geo.frame(in: .global).minY)
                 }
             }
         }
-        .coordinateSpace(name: "scroll")
         .onPreferenceChange(ScrollOffsetKey.self) { value in
             let offset = -value
             let progress = (offset - 50.0) / 80.0

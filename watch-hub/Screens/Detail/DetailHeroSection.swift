@@ -9,29 +9,32 @@ struct DetailHeroSection: View {
     private var notifOn: Bool { store.isNotificationEnabled(for: item) }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack(alignment: .bottomLeading) {
             backdropImage
             bottomGradient
             bottomContent
         }
-        .frame(height: 420)
         .frame(maxWidth: .infinity)
+        .frame(minHeight: 460)
         .clipped()
     }
 
+    // MARK: - Backdrop
     private var backdropImage: some View {
-        Group {
-            let urlStr = item.backdropURL ?? item.posterURL ?? ""
-            if let url = URL(string: urlStr) {
-                AsyncImage(url: url) { phase in
-                    if case .success(let img) = phase {
-                        img.resizable().scaledToFill()
-                    } else { fallbackGradient }
-                }
-            } else { fallbackGradient }
+        GeometryReader { geo in
+            Group {
+                let urlStr = item.backdropURL ?? item.posterURL ?? ""
+                if let url = URL(string: urlStr) {
+                    AsyncImage(url: url) { phase in
+                        if case .success(let img) = phase {
+                            img.resizable().scaledToFill()
+                        } else { fallbackGradient }
+                    }
+                } else { fallbackGradient }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .clipped()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipped()
     }
 
     private var fallbackGradient: some View {
@@ -42,20 +45,17 @@ struct DetailHeroSection: View {
     }
 
     private var bottomGradient: some View {
-        VStack(spacing: 0) {
-            Spacer()
-            LinearGradient(
-                stops: [
-                    .init(color: .clear, location: 0),
-                    .init(color: Color(red: 0.05, green: 0.05, blue: 0.10).opacity(0.7), location: 0.4),
-                    .init(color: Color(red: 0.05, green: 0.05, blue: 0.10), location: 1)
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
-            .frame(height: 280)
-        }
+        LinearGradient(
+            stops: [
+                .init(color: .clear, location: 0),
+                .init(color: Color(red: 0.05, green: 0.05, blue: 0.10).opacity(0.6), location: 0.45),
+                .init(color: Color(red: 0.05, green: 0.05, blue: 0.10), location: 1)
+            ],
+            startPoint: .top, endPoint: .bottom
+        )
     }
 
+    // MARK: - Bottom Content
     private var bottomContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             typeBadge
@@ -63,18 +63,29 @@ struct DetailHeroSection: View {
                 .font(.system(size: 28, weight: .black))
                 .foregroundStyle(.white)
                 .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
             if !detail.tagline.isEmpty {
                 Text(detail.tagline)
                     .font(.subheadline).italic()
                     .foregroundStyle(.white.opacity(0.65))
-                    .lineLimit(1)
+                    .lineLimit(2)
             }
             metaRow
             actionButtons
         }
         .padding(.horizontal, 20)
-        .padding(.bottom, 24)
+        .padding(.bottom, 28)
+        .padding(.top, 80)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0),
+                    .init(color: Color(red: 0.05, green: 0.05, blue: 0.10), location: 0.35)
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+        )
     }
 
     private var typeBadge: some View {
@@ -86,7 +97,7 @@ struct DetailHeroSection: View {
     }
 
     private var metaRow: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             if item.rating > 0 {
                 HStack(spacing: 4) {
                     Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption)
@@ -132,11 +143,14 @@ struct DetailHeroSection: View {
         }
     }
 
+    // MARK: - Action Buttons
     private var actionButtons: some View {
         HStack(spacing: 10) {
             watchlistButton
             if inWatchlist { notifyButton }
+            shareButton
         }
+        .padding(.top, 4)
     }
 
     private var watchlistButton: some View {
@@ -145,12 +159,15 @@ struct DetailHeroSection: View {
                   systemImage: inWatchlist ? "checkmark" : "plus")
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(inWatchlist ? .white : .black)
-                .padding(.horizontal, 18).padding(.vertical, 11)
+                .padding(.horizontal, 18).padding(.vertical, 12)
                 .background(
                     inWatchlist
-                    ? AnyShapeStyle(.ultraThinMaterial)
+                    ? AnyShapeStyle(Color.white.opacity(0.15))
                     : AnyShapeStyle(Color.white),
                     in: Capsule()
+                )
+                .overlay(
+                    Capsule().stroke(Color.white.opacity(inWatchlist ? 0.3 : 0), lineWidth: 1)
                 )
         }
     }
@@ -159,11 +176,30 @@ struct DetailHeroSection: View {
         Button {
             store.toggleNotification(for: item, nextAirDate: detail.nextEpisodeAirDate)
         } label: {
-            Image(systemName: notifOn ? "bell.fill" : "bell.slash")
-                .font(.body)
-                .foregroundStyle(notifOn ? .yellow : .white.opacity(0.7))
-                .padding(11)
-                .background(.ultraThinMaterial, in: Circle())
+            Image(systemName: notifOn ? "bell.fill" : "bell")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(notifOn ? .yellow : .white)
+                .frame(width: 44, height: 44)
+                .background(Color.white.opacity(0.12), in: Circle())
+                .overlay(Circle().stroke(Color.white.opacity(0.25), lineWidth: 1))
+        }
+    }
+
+    private var shareButton: some View {
+        Button {
+            let text = "\(item.title) — Check it out on WatchHub!"
+            let av = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+            if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+               let vc = scene.windows.first?.rootViewController {
+                vc.present(av, animated: true)
+            }
+        } label: {
+            Image(systemName: "square.and.arrow.up")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(Color.white.opacity(0.12), in: Circle())
+                .overlay(Circle().stroke(Color.white.opacity(0.25), lineWidth: 1))
         }
     }
 

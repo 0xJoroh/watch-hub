@@ -263,7 +263,7 @@ struct SwipeToDeleteRow: View {
     }
 
     private var revealProgress: Double {
-        min(1.0, Double(-offset / deleteReveal))
+        max(0.0, min(1.0, Double(offset / deleteReveal)))
     }
 
     private var dragGesture: some Gesture {

@@ -9,8 +9,8 @@ struct HeroCarouselSection: View {
             TabView(selection: $currentIndex) {
                 ForEach(Array(items.prefix(5).enumerated()), id: \.element.id) { idx, item in
                     HeroCard(item: item)
-                        .tag(idx)
                         .padding(.horizontal, 20)
+                        .tag(idx)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
@@ -45,7 +45,7 @@ struct HeroCard: View {
 
     private var heroBackground: some View {
         Group {
-            let urlStr = item.backdropURL ?? item.posterURL
+            let urlStr = item.posterURL ?? item.backdropURL
             if let s = urlStr, let url = URL(string: s) {
                 AsyncImage(url: url) { phase in
                     if case .success(let img) = phase {
@@ -85,16 +85,18 @@ struct HeroCard: View {
     }
 
     private var cardContent: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             typeBadgeRow
             Text(item.title)
-                .font(.system(size: 24, weight: .black))
+                .font(.system(size: 22, weight: .black))
                 .foregroundStyle(.white)
                 .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
             metaRow
             watchNowButton
         }
-        .padding(20)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -105,7 +107,7 @@ struct HeroCard: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, 9).padding(.vertical, 5)
                 .background(.ultraThinMaterial, in: Capsule())
-            Spacer()
+            Spacer(minLength: 0)
             if item.rating > 0 {
                 HStack(spacing: 3) {
                     Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow)
@@ -126,7 +128,7 @@ struct HeroCard: View {
                     .padding(.horizontal, 8).padding(.vertical, 4)
                     .background(Color.accentGold.opacity(0.15), in: Capsule())
             }
-            Spacer()
+            Spacer(minLength: 0)
             Text(item.releaseYear)
                 .font(.caption).foregroundStyle(.white.opacity(0.6))
         }
@@ -135,11 +137,12 @@ struct HeroCard: View {
     private var watchNowButton: some View {
         HStack(spacing: 8) {
             Image(systemName: "play.fill")
+                .font(.system(size: 12, weight: .bold))
             Text("View Details")
                 .font(.subheadline.weight(.bold))
         }
         .foregroundStyle(.black)
-        .padding(.horizontal, 20).padding(.vertical, 11)
+        .padding(.horizontal, 22).padding(.vertical, 12)
         .background(LinearGradient.warmGlow, in: Capsule())
     }
 

@@ -7,17 +7,25 @@ struct DetailScreen: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .topLeading) {
             Color(red: 0.05, green: 0.05, blue: 0.10).ignoresSafeArea()
             Group {
                 if vm.isLoading { loadingView }
                 else if let detail = vm.detail { contentView(detail: detail) }
                 else if vm.error != nil { errorView }
             }
+            // Floating back button
+            Button { dismiss() } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 40, height: 40)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .padding(.leading, 18)
+            .padding(.top, 56)
         }
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(false)
-        .toolbarColorScheme(.dark, for: .navigationBar)
+        .navigationBarHidden(true)
         .task { await vm.load(item: item) }
     }
 
@@ -47,10 +55,10 @@ struct DetailScreen: View {
     // MARK: - Content
     private func contentView(detail: MediaDetail) -> some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 DetailHeroSection(detail: detail)
                     .environmentObject(store)
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 24) {
                     DetailInfoBar(detail: detail)
                     if !detail.item.overview.isEmpty {
                         DetailOverviewSection(overview: detail.item.overview, tagline: detail.tagline)
@@ -65,9 +73,9 @@ struct DetailScreen: View {
                     }
                     Spacer(minLength: 100)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 22)
+                .padding(.top, 20)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .ignoresSafeArea(edges: .top)
     }

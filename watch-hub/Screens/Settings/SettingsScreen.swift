@@ -8,186 +8,202 @@ struct SettingsScreen: View {
     @State private var showTestSent = false
 
     var body: some View {
-        NavigationStack {
-            List {
-                notificationsSection
-                trackedShowsSection
-                aboutSection
+        ZStack(alignment: .top) {
+            Color(red: 0.05, green: 0.05, blue: 0.10).ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 20) {
+                    headerSection
+                    notifCard
+                    trackedCard
+                    aboutCard
+                    Color.clear.frame(height: 80)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 20)
             }
-            .listStyle(.insetGrouped)
-            .navigationTitle("Settings")
-            .alert("Enable Notifications", isPresented: $showPermissionAlert) {
-                Button("Open Settings") { openAppSettings() }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("Please enable notifications for WatchHub in iOS Settings to receive episode alerts.")
+            .ignoresSafeArea(edges: .top)
+        }
+        .alert("Enable Notifications", isPresented: $showPermissionAlert) {
+            Button("Open Settings") { openAppSettings() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Please enable notifications for WatchHub in iOS Settings.")
+        }
+        .overlay(alignment: .top) {
+            if showTestSent { testBanner }
+        }
+        .onAppear { notifService.refreshStatus() }
+    }
+
+    // MARK: - Header
+    private var headerSection: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Settings")
+                    .font(.system(size: 30, weight: .black, design: .rounded))
+                    .foregroundStyle(.white)
+                    .padding(.top, 60)
+                Text("Manage your preferences")
+                    .font(.caption).foregroundStyle(Color.subtitleGray)
             }
-            .overlay(alignment: .top) {
-                if showTestSent { testSentBanner }
-            }
-            .onAppear { notifService.refreshStatus() }
+            Spacer()
         }
     }
 
-    // MARK: - Sections
-
-    private var notificationsSection: some View {
-        Section {
-            notifStatusRow
+    // MARK: - Notification Card
+    private var notifCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SettingsSectionLabel(title: "Notifications", icon: "bell.fill", color: .orange)
+            statusRow
+            Divider().background(Color.white.opacity(0.07))
             if notifService.isAuthorized {
-                Button(action: sendTestNotification) {
-                    Label("Send Test Notification", systemImage: "bell.badge")
-                        .foregroundStyle(Color.accentIndigo)
-                }
+                testNotifButton
             } else {
-                Button(action: handleEnableNotifications) {
-                    Label("Enable Notifications", systemImage: "bell.badge.fill")
-                        .foregroundStyle(.orange)
-                }
+                enableNotifButton
             }
-        } header: {
-            Text("Notifications")
-        } footer: {
-            notifFooter
+            notifFooterText
         }
+        .padding(18)
+        .glassCard()
     }
 
-    private var notifStatusRow: some View {
+    private var statusRow: some View {
         HStack {
-            Label("Status", systemImage: statusIcon)
-                .foregroundStyle(statusColor)
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(statusColor)
+                    .frame(width: 8, height: 8)
+                    .shadow(color: statusColor, radius: 4)
+                Text("Status")
+                    .font(.subheadline).foregroundStyle(.white)
+            }
             Spacer()
             Text(statusLabel)
-                .font(.caption)
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(statusColor)
-                .padding(.horizontal, 8).padding(.vertical, 4)
+                .padding(.horizontal, 10).padding(.vertical, 5)
                 .background(statusColor.opacity(0.15), in: Capsule())
         }
     }
 
+    private var testNotifButton: some View {
+        Button(action: sendTestNotification) {
+            HStack(spacing: 10) {
+                Image(systemName: "bell.badge.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(.orange)
+                Text("Send Test Notification")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.white)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(Color.subtitleGray)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var enableNotifButton: some View {
+        Button(action: handleEnableNotifications) {
+            HStack(spacing: 10) {
+                Image(systemName: "bell.badge")
+                    .font(.subheadline)
+                    .foregroundStyle(.orange)
+                Text("Enable Notifications")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.white)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(Color.subtitleGray)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
     @ViewBuilder
-    private var notifFooter: some View {
-        switch notifService.permissionStatus {
-        case .authorized, .provisional:
-            Text("Notifications are active. Tap 🔔 on any title's detail screen to track it.")
-        case .denied:
-            Text("Notifications are blocked. Open iOS Settings → WatchHub to enable them.")
-                .foregroundStyle(.orange)
-        default:
-            Text("Enable notifications to get alerts when new episodes drop.")
-        }
+    private var notifFooterText: some View {
+        let text: String = {
+            switch notifService.permissionStatus {
+            case .authorized, .provisional:
+                return "🔔 Tap the bell on any title to get alerts."
+            case .denied:
+                return "⚠️ Blocked in iOS Settings → WatchHub"
+            default:
+                return "Enable to get new episode alerts."
+            }
+        }()
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(Color.subtitleGray)
     }
 
-    private var trackedShowsSection: some View {
-        Section("Tracked Shows (\(trackedItems.count))") {
+    // MARK: - Tracked Card
+    private var trackedCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                SettingsSectionLabel(title: "Tracked Shows", icon: "eye.fill", color: Color.accentCyan)
+                Spacer()
+                if !trackedItems.isEmpty {
+                    Text("\(trackedItems.count)")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Color.accentCyan)
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(Color.accentCyan.opacity(0.15), in: Capsule())
+                }
+            }
             if trackedItems.isEmpty {
-                Label("No shows tracked yet", systemImage: "bell.slash")
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 10) {
+                    Image(systemName: "bell.slash")
+                        .foregroundStyle(Color.subtitleGray)
+                    Text("No shows tracked yet")
+                        .font(.subheadline).foregroundStyle(Color.subtitleGray)
+                }
+                .padding(.vertical, 4)
             } else {
-                ForEach(trackedItems) { item in
-                    trackedRow(item)
+                ForEach(Array(trackedItems.enumerated()), id: \.element.id) { idx, item in
+                    if idx > 0 { Divider().background(Color.white.opacity(0.07)) }
+                    TrackedItemRow(item: item)
                 }
             }
         }
+        .padding(18)
+        .glassCard()
     }
 
-    private var aboutSection: some View {
-        Section("About") {
-            Label("Version 1.0", systemImage: "info.circle")
-            Label("Privacy Policy", systemImage: "hand.raised")
-            Label("TMDB Data", systemImage: "film.stack")
+    // MARK: - About Card
+    private var aboutCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SettingsSectionLabel(title: "About", icon: "info.circle.fill", color: Color.accentIndigo)
+            AboutRow(icon: "app.badge", label: "Version", value: "1.0.0")
+            Divider().background(Color.white.opacity(0.07))
+            AboutRow(icon: "hand.raised.fill", label: "Privacy Policy", value: "")
+            Divider().background(Color.white.opacity(0.07))
+            AboutRow(icon: "film.stack.fill", label: "Powered by TMDB", value: "")
         }
+        .padding(18)
+        .glassCard()
     }
 
-    // MARK: - Tracked Row
-
-    private func trackedRow(_ item: MediaItem) -> some View {
-        let isOn = store.isNotificationEnabled(for: item)
-        return HStack(spacing: 12) {
-            posterThumb(item)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.subheadline).fontWeight(.medium)
-                Text(item.mediaType.displayName).font(.caption).foregroundStyle(.secondary)
-            }
+    // MARK: - Test Banner
+    private var testBanner: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "bell.badge.fill").foregroundStyle(.yellow)
+            Text("Test notification in 3s!").font(.subheadline.weight(.bold)).foregroundStyle(.white)
             Spacer()
-            Image(systemName: isOn ? "bell.fill" : "bell.slash")
-                .foregroundStyle(isOn ? .yellow : Color.secondary)
-                .font(.subheadline)
         }
-        .swipeActions(edge: .trailing) {
-            Button(role: .destructive) {
-                store.toggleWatchlist(item)
-            } label: {
-                Label("Remove", systemImage: "trash")
-            }
-        }
-    }
-
-    private func posterThumb(_ item: MediaItem) -> some View {
-        Group {
-            if let urlStr = item.posterURL, let url = URL(string: urlStr) {
-                AsyncImage(url: url) { phase in
-                    if case .success(let img) = phase {
-                        img.resizable().scaledToFill()
-                    } else {
-                        Rectangle().fill(.secondary.opacity(0.3))
-                    }
-                }
-            } else {
-                Rectangle().fill(.secondary.opacity(0.3))
-            }
-        }
-        .frame(width: 36, height: 54)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
-    }
-
-    // MARK: - Test Notification
-
-    private func sendTestNotification() {
-        guard let first = store.watchlist.first else { return }
-        let notifiable = NotifiableItem(
-            id: first.id,
-            title: first.title,
-            mediaType: first.mediaType.rawValue,
-            nextAirDate: nil
-        )
-        NotificationService.shared.scheduleNewEpisodeNotification(for: notifiable, delay: 3)
-        withAnimation { showTestSent = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-            withAnimation { showTestSent = false }
-        }
-    }
-
-    // MARK: - Permission
-
-    private func handleEnableNotifications() {
-        if notifService.permissionStatus == .denied {
-            showPermissionAlert = true
-        } else {
-            Task {
-                let _ = await notifService.requestPermission()
-            }
-        }
-    }
-
-    private func openAppSettings() {
-        if let url = URL(string: UIApplication.openSettingsURLString) {
-            UIApplication.shared.open(url)
-        }
+        .padding(.horizontal, 18).padding(.vertical, 14)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.10), lineWidth: 0.8))
+        .padding(.horizontal, 20)
+        .padding(.top, 60)
+        .transition(.move(edge: .top).combined(with: .opacity))
     }
 
     // MARK: - Helpers
-
     private var trackedItems: [MediaItem] {
         store.watchlist.filter { store.isNotificationEnabled(for: $0) }
-    }
-
-    private var statusIcon: String {
-        switch notifService.permissionStatus {
-        case .authorized, .provisional: return "bell.fill"
-        case .denied: return "bell.slash.fill"
-        default: return "bell"
-        }
     }
 
     private var statusColor: Color {
@@ -208,17 +224,112 @@ struct SettingsScreen: View {
         }
     }
 
-    // MARK: - Banner
-
-    private var testSentBanner: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "bell.badge.fill").foregroundStyle(.yellow)
-            Text("Test notification in 3 seconds!").font(.subheadline.bold())
-            Spacer()
+    private func sendTestNotification() {
+        guard let first = store.watchlist.first else { return }
+        let notifiable = NotifiableItem(
+            id: first.id,
+            title: first.title,
+            mediaType: first.mediaType.rawValue,
+            nextAirDate: nil
+        )
+        NotificationService.shared.scheduleNewEpisodeNotification(for: notifiable, delay: 3)
+        withAnimation { showTestSent = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            withAnimation { showTestSent = false }
         }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
-        .padding(.horizontal, 16)
-        .transition(.move(edge: .top).combined(with: .opacity))
+    }
+
+    private func handleEnableNotifications() {
+        if notifService.permissionStatus == .denied {
+            showPermissionAlert = true
+        } else {
+            Task { let _ = await notifService.requestPermission() }
+        }
+    }
+
+    private func openAppSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
+        }
+    }
+}
+
+// MARK: - Sub-Views
+struct SettingsSectionLabel: View {
+    let title: String
+    let icon: String
+    let color: Color
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 7)
+                    .fill(color.opacity(0.2))
+                    .frame(width: 28, height: 28)
+                Image(systemName: icon)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(color)
+            }
+            Text(title)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+        }
+    }
+}
+
+struct TrackedItemRow: View {
+    let item: MediaItem
+    @EnvironmentObject var store: WatchlistStore
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Group {
+                if let s = item.posterURL, let url = URL(string: s) {
+                    AsyncImage(url: url) { phase in
+                        if case .success(let img) = phase { img.resizable().scaledToFill() }
+                        else { posterFallback }
+                    }
+                } else { posterFallback }
+            }
+            .frame(width: 36, height: 52)
+            .clipShape(RoundedRectangle(cornerRadius: 7))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title).font(.subheadline.weight(.medium)).foregroundStyle(.white).lineLimit(1)
+                Text(item.mediaType.displayName).font(.caption2).foregroundStyle(Color.subtitleGray)
+            }
+            Spacer()
+            Image(systemName: store.isNotificationEnabled(for: item) ? "bell.fill" : "bell.slash")
+                .foregroundStyle(store.isNotificationEnabled(for: item) ? .yellow : Color.subtitleGray)
+                .font(.subheadline)
+        }
+    }
+
+    private var posterFallback: some View {
+        Rectangle().fill(Color.white.opacity(0.1))
+    }
+}
+
+struct AboutRow: View {
+    let icon: String
+    let label: String
+    let value: String
+
+    var body: some View {
+        HStack {
+            Image(systemName: icon)
+                .font(.caption)
+                .foregroundStyle(Color.subtitleGray)
+                .frame(width: 20)
+            Text(label).font(.subheadline).foregroundStyle(.white)
+            Spacer()
+            if !value.isEmpty {
+                Text(value).font(.caption).foregroundStyle(Color.subtitleGray)
+            } else {
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(Color.subtitleGray)
+            }
+        }
     }
 }

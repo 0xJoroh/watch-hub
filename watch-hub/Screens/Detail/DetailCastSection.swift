@@ -5,9 +5,15 @@ struct DetailCastSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Cast", systemImage: "person.2.fill")
-                .font(.headline)
-                .padding(.horizontal, 20)
+            HStack(spacing: 8) {
+                Image(systemName: "person.2.fill")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.accentCyan)
+                Text("Cast")
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(.white)
+            }
+            .padding(.horizontal, 20)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 14) {
@@ -25,15 +31,16 @@ struct CastCard: View {
     let member: CastMember
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 7) {
             profileImage
             Text(member.name)
-                .font(.caption.bold())
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
             Text(member.character)
                 .font(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.subtitleGray)
                 .lineLimit(1)
         }
         .frame(width: 76)
@@ -43,12 +50,11 @@ struct CastCard: View {
         Group {
             if let url = member.profileURL.flatMap(URL.init) {
                 AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let img):
+                    if case .success(let img) = phase {
                         img.resizable().scaledToFill()
                             .frame(width: 72, height: 72)
                             .clipShape(Circle())
-                    default:
+                    } else {
                         placeholderCircle
                     }
                 }
@@ -60,13 +66,13 @@ struct CastCard: View {
 
     private var placeholderCircle: some View {
         Circle()
-            .fill(LinearGradient(colors: [Color.accentIndigo.opacity(0.4), Color.accentCyan.opacity(0.3)],
-                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+            .fill(LinearGradient.purpleCyan.opacity(0.3))
             .frame(width: 72, height: 72)
             .overlay(
                 Image(systemName: "person.fill")
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.white.opacity(0.5))
                     .font(.title3)
             )
+            .overlay(Circle().stroke(Color.white.opacity(0.08), lineWidth: 0.8))
     }
 }

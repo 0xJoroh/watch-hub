@@ -8,31 +8,25 @@ struct DetailScreen: View {
 
     var body: some View {
         ZStack {
-            Color(.systemGroupedBackground).ignoresSafeArea()
-            if vm.isLoading {
-                loadingView
-            } else if let detail = vm.detail {
-                contentView(detail: detail)
-            } else if vm.error != nil {
-                errorView
+            Color(red: 0.05, green: 0.05, blue: 0.10).ignoresSafeArea()
+            Group {
+                if vm.isLoading { loadingView }
+                else if let detail = vm.detail { contentView(detail: detail) }
+                else if vm.error != nil { errorView }
             }
         }
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(false)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .task { await vm.load(item: item) }
     }
 
     // MARK: - Loading
     private var loadingView: some View {
-        VStack(spacing: 16) {
-            // Backdrop shimmer placeholder
-            Rectangle()
-                .fill(Color(.systemFill))
-                .frame(height: 260)
-                .ignoresSafeArea(edges: .top)
+        VStack(spacing: 18) {
             Spacer()
-            ProgressView()
-            Text("Loading…").font(.subheadline).foregroundStyle(.secondary)
+            ProgressView().tint(Color.accentCyan).scaleEffect(1.3)
+            Text("Loading…").font(.subheadline).foregroundStyle(Color.subtitleGray)
             Spacer()
         }
     }
@@ -42,20 +36,21 @@ struct DetailScreen: View {
         VStack(spacing: 16) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.largeTitle).foregroundStyle(.orange)
-            Text(vm.error ?? "Unknown error").font(.subheadline).foregroundStyle(.secondary)
+            Text(vm.error ?? "Unknown error").font(.subheadline).foregroundStyle(Color.subtitleGray)
             Button("Try Again") { Task { await vm.reload(item: item) } }
                 .buttonStyle(.borderedProminent)
+                .tint(Color.accentIndigo)
         }
         .padding(32)
     }
 
-    // MARK: - Main Content
+    // MARK: - Content
     private func contentView(detail: MediaDetail) -> some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 0) {
                 DetailHeroSection(detail: detail)
                     .environmentObject(store)
-                VStack(spacing: 24) {
+                VStack(spacing: 22) {
                     DetailInfoBar(detail: detail)
                     if !detail.item.overview.isEmpty {
                         DetailOverviewSection(overview: detail.item.overview, tagline: detail.tagline)
@@ -66,9 +61,9 @@ struct DetailScreen: View {
                     if !detail.seasons.isEmpty {
                         DetailSeasonsSection(seasons: detail.seasons)
                     }
-                    Spacer(minLength: 40)
+                    Spacer(minLength: 100)
                 }
-                .padding(.top, 20)
+                .padding(.top, 22)
             }
         }
         .ignoresSafeArea(edges: .top)

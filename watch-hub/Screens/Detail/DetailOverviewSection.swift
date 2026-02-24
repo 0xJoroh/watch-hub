@@ -7,21 +7,33 @@ struct DetailOverviewSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Overview", systemImage: "doc.text")
-                .font(.headline)
-                .padding(.horizontal, 20)
+            HStack(spacing: 8) {
+                Image(systemName: "doc.text.fill")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.accentCyan)
+                Text("Overview")
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(.white)
+            }
+            .padding(.horizontal, 20)
 
             Text(overview)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.subtitleGray)
                 .lineLimit(expanded ? nil : 4)
                 .padding(.horizontal, 20)
+                .animation(.easeInOut(duration: 0.2), value: expanded)
 
-            Button(expanded ? "Show less" : "Read more") {
+            Button {
                 withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(expanded ? "Show less" : "Read more")
+                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.accentCyan)
             }
-            .font(.caption.bold())
-            .foregroundStyle(Color.accentIndigo)
             .padding(.horizontal, 20)
         }
     }

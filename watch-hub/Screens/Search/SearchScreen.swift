@@ -4,39 +4,104 @@ struct SearchScreen: View {
     @EnvironmentObject var store: WatchlistStore
     @EnvironmentObject var mediaVM: MediaViewModel
     @State private var searchText = ""
+    @FocusState private var focused: Bool
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if searchText.isEmpty {
-                    GenreBrowseView()
-                } else if mediaVM.isLoadingSearch {
-                    loadingView
-                } else if mediaVM.searchResults.isEmpty {
-                    noResults
-                } else {
-                    resultsList
+        ZStack(alignment: .top) {
+            darkBG
+            VStack(spacing: 0) {
+                searchHeader
+                Group {
+                    if searchText.isEmpty {
+                        GenreBrowseView()
+                    } else if mediaVM.isLoadingSearch {
+                        loadingView
+                    } else if mediaVM.searchResults.isEmpty {
+                        noResults
+                    } else {
+                        resultsList
+                    }
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("Discover")
-            .searchable(text: $searchText, prompt: "Movies, shows, anime…")
-            .onChange(of: searchText) { _, q in mediaVM.search(query: q) }
+        }
+        .ignoresSafeArea(edges: .top)
+    }
+
+    private var darkBG: some View {
+        Color(red: 0.05, green: 0.05, blue: 0.10).ignoresSafeArea()
+    }
+
+    // MARK: - Header
+    private var searchHeader: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("Explore")
+                    .font(.system(size: 30, weight: .black, design: .rounded))
+                    .foregroundStyle(.white)
+                Spacer()
+            }
+            .padding(.top, 60)
+
+            HStack(spacing: 12) {
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(focused ? Color.accentCyan : Color.subtitleGray)
+                    TextField("Movies, shows, anime…", text: $searchText)
+                        .foregroundStyle(.white)
+                        .tint(Color.accentCyan)
+                        .focused($focused)
+                        .submitLabel(.search)
+                        .onChange(of: searchText) { _, q in mediaVM.search(query: q) }
+                    if !searchText.isEmpty {
+                        Button { searchText = "" } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(Color.subtitleGray)
+                        }
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 11)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14)
+                        .stroke(focused ? Color.accentCyan.opacity(0.5) : Color.white.opacity(0.08), lineWidth: 1)
+                )
+
+                if focused {
+                    Button("Cancel") {
+                        focused = false
+                        searchText = ""
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color.accentCyan)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                }
+            }
+            .animation(.spring(response: 0.3, dampingFraction: 0.8), value: focused)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 14)
+        .background(.ultraThinMaterial.opacity(0.95))
+    }
+
+    // MARK: - States
+    private var loadingView: some View {
+        VStack {
+            Spacer()
+            ProgressView().tint(Color.accentCyan)
+            Spacer()
         }
     }
 
-    private var loadingView: some View {
-        VStack { Spacer(); ProgressView(); Spacer() }
-    }
-
     private var noResults: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 16) {
             Spacer()
             Image(systemName: "film.slash")
-                .font(.system(size: 48)).foregroundStyle(.secondary)
-            Text("No results for \"\(searchText)\"")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.system(size: 52)).foregroundStyle(Color.subtitleGray)
+            Text("No results for")
+                .font(.subheadline).foregroundStyle(Color.subtitleGray)
+            Text("\"\(searchText)\"")
+                .font(.title3.weight(.bold)).foregroundStyle(.white)
             Spacer()
         }
     }
@@ -48,31 +113,35 @@ struct SearchScreen: View {
                     SearchResultRow(item: item)
                 }
             }
-            .padding(.horizontal, 16).padding(.vertical, 8)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+            .padding(.bottom, 100)
         }
     }
 }
 
-// MARK: - Genre Browse
+// MARK: - Genre Browse View
 struct GenreBrowseView: View {
     @EnvironmentObject var mediaVM: MediaViewModel
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                typeTabPicker
-                genreChipsSection
-                resultsSection
+            VStack(spacing: 22) {
+                typeSegment
+                genreChips
+                resultsArea
             }
-            .padding(.vertical, 12)
+            .padding(.top, 18)
+            .padding(.bottom, 110)
         }
         .task { await mediaVM.loadGenres() }
     }
 
-    private var typeTabPicker: some View {
+    // MARK: Segment
+    private var typeSegment: some View {
         HStack(spacing: 0) {
             ForEach([TMDBMediaType.movie, .tv], id: \.self) { tab in
-                let isSelected = mediaVM.discoverTab == tab
+                let sel = mediaVM.discoverTab == tab
                 Button {
                     guard mediaVM.discoverTab != tab else { return }
                     if let gId = mediaVM.selectedGenreId {
@@ -82,55 +151,56 @@ struct GenreBrowseView: View {
                     }
                 } label: {
                     Text(tab == .movie ? "Movies" : "TV Shows")
-                        .font(.subheadline).fontWeight(.semibold)
+                        .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(isSelected ? Color.accentIndigo : Color.clear)
-                        .foregroundStyle(isSelected ? .white : Color.accentIndigo)
+                        .padding(.vertical, 10)
+                        .foregroundStyle(sel ? .black : .white.opacity(0.6))
+                        .background(sel ? LinearGradient.purpleCyan : LinearGradient(colors: [.clear], startPoint: .top, endPoint: .bottom),
+                                    in: Capsule())
                 }
+                .animation(.spring(response: 0.28, dampingFraction: 0.72), value: mediaVM.discoverTab)
             }
         }
-        .background(Color.accentIndigo.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .padding(.horizontal, 16)
+        .padding(4)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
+        .padding(.horizontal, 20)
     }
 
+    // MARK: Genre Chips
     private var activeGenres: [TMDBGenre] {
         mediaVM.discoverTab == .movie ? mediaVM.movieGenres : mediaVM.tvGenres
     }
 
-    private var genreChipsSection: some View {
+    private var genreChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                GenreChip(label: "All", icon: "square.grid.2x2.fill",
-                          isSelected: mediaVM.selectedGenreId == nil) {
+                GlassGenreChip(label: "All", icon: "square.grid.2x2.fill",
+                               isSelected: mediaVM.selectedGenreId == nil) {
                     mediaVM.selectGenre(nil, type: mediaVM.discoverTab)
                 }
                 ForEach(activeGenres) { genre in
                     let sel = mediaVM.selectedGenreId == genre.id
-                    GenreChip(label: genre.name, icon: iconForGenre(genre.name),
-                              isSelected: sel) {
+                    GlassGenreChip(label: genre.name, icon: iconForGenre(genre.name), isSelected: sel) {
                         mediaVM.selectGenre(sel ? nil : genre.id, type: mediaVM.discoverTab)
                     }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
         }
     }
 
+    // MARK: Results Area
     @ViewBuilder
-    private var resultsSection: some View {
-        let hasGenre = mediaVM.selectedGenreId != nil
-        if !hasGenre {
-            defaultPromo
-                .id("promo")
+    private var resultsArea: some View {
+        if mediaVM.selectedGenreId == nil {
+            genrePromo.id("promo")
         } else if mediaVM.isLoadingGenre {
-            HStack { Spacer(); ProgressView(); Spacer() }
-                .padding(.top, 40)
+            HStack { Spacer(); ProgressView().tint(Color.accentCyan); Spacer() }
+                .padding(.top, 50)
                 .id("loading")
         } else {
-            genreGrid
-                .id(mediaVM.selectedGenreId)
+            genreGrid.id(mediaVM.selectedGenreId)
         }
     }
 
@@ -139,28 +209,35 @@ struct GenreBrowseView: View {
         return LazyVGrid(columns: cols, spacing: 14) {
             ForEach(mediaVM.genreResults) { item in
                 NavigationLink(destination: DetailScreen(item: item)) {
-                    GenreResultCard(item: item)
+                    GlassGenreCard(item: item)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 20)
     }
 
-    private var defaultPromo: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 44))
-                .foregroundStyle(LinearGradient.accentGradient)
-                .padding(.top, 32)
+    private var genrePromo: some View {
+        VStack(spacing: 18) {
+            ZStack {
+                Circle()
+                    .fill(LinearGradient.purpleCyan.opacity(0.15))
+                    .frame(width: 90, height: 90)
+                Image(systemName: "sparkles")
+                    .font(.system(size: 38))
+                    .foregroundStyle(LinearGradient.purpleCyan)
+            }
+            .padding(.top, 30)
             Text("Browse by Genre")
-                .font(.title3).fontWeight(.bold)
-            Text("Tap a genre chip above to explore\ntop movies and shows in that category.")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.title3.weight(.black))
+                .foregroundStyle(.white)
+            Text("Tap a genre above to discover\nthe best movies and shows.")
+                .font(.subheadline)
+                .foregroundStyle(Color.subtitleGray)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 32)
+        .padding(.horizontal, 40)
     }
 
     private func iconForGenre(_ name: String) -> String {
@@ -193,8 +270,8 @@ struct GenreBrowseView: View {
     }
 }
 
-// MARK: - Genre Chip
-struct GenreChip: View {
+// MARK: - Glass Genre Chip
+struct GlassGenreChip: View {
     let label: String
     let icon: String
     let isSelected: Bool
@@ -203,52 +280,61 @@ struct GenreChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 5) {
-                Image(systemName: icon).font(.caption)
-                Text(label).font(.subheadline).fontWeight(.medium)
+                Image(systemName: icon).font(.caption.weight(.medium))
+                Text(label).font(.subheadline.weight(.medium))
             }
-            .padding(.horizontal, 14).padding(.vertical, 8)
-            .background(isSelected ? Color.accentIndigo : Color(.secondarySystemGroupedBackground))
-            .foregroundStyle(isSelected ? .white : .primary)
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(isSelected ? Color.clear : Color(.separator), lineWidth: 0.5))
+            .padding(.horizontal, 14).padding(.vertical, 9)
+            .foregroundStyle(isSelected ? .black : .white)
+            .background(isSelected ? LinearGradient.purpleCyan : LinearGradient(colors: [Color.white.opacity(0.08)], startPoint: .top, endPoint: .bottom),
+                        in: Capsule())
+            .overlay(Capsule().stroke(Color.white.opacity(isSelected ? 0 : 0.10), lineWidth: 0.8))
         }
         .buttonStyle(.plain)
         .animation(.easeInOut(duration: 0.18), value: isSelected)
     }
 }
 
-// MARK: - Genre Result Card
-struct GenreResultCard: View {
+// MARK: - Glass Genre Card
+struct GlassGenreCard: View {
     let item: MediaItem
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PosterImageView(url: item.posterURL, mediaType: item.mediaType,
-                            width: .infinity, height: 200)
-            .frame(maxWidth: .infinity).frame(height: 200)
-            .clipped()
+            ZStack(alignment: .bottomLeading) {
+                PosterImageView(url: item.posterURL, mediaType: item.mediaType, width: .infinity, height: 190)
+                    .frame(maxWidth: .infinity).frame(height: 190).clipped()
+                LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom)
+                ratingChip
+                    .padding(8)
+            }
             infoFooter
         }
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius))
-        .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
+    }
+
+    private var ratingChip: some View {
+        Group {
+            if item.rating > 0 {
+                HStack(spacing: 3) {
+                    Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(.yellow)
+                    Text(item.formattedRating).font(.caption2.weight(.bold)).foregroundStyle(.white)
+                }
+                .padding(.horizontal, 7).padding(.vertical, 3)
+                .background(.ultraThinMaterial, in: Capsule())
+            }
+        }
     }
 
     private var infoFooter: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(item.title)
-                .font(.caption).fontWeight(.semibold)
-                .lineLimit(2)
-            HStack(spacing: 4) {
-                if item.rating > 0 {
-                    Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(.yellow)
-                    Text(item.formattedRating).font(.caption2).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Text(item.releaseYear).font(.caption2).foregroundStyle(.secondary)
-            }
+                .font(.caption.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
+            Text(item.releaseYear)
+                .font(.caption2).foregroundStyle(Color.subtitleGray)
         }
-        .padding(.horizontal, 10).padding(.vertical, 8)
+        .padding(.horizontal, 10).padding(.vertical, 9)
     }
 }
 
@@ -259,29 +345,29 @@ struct SearchResultRow: View {
 
     var body: some View {
         NavigationLink(destination: DetailScreen(item: item)) {
-            HStack(spacing: 12) {
+            HStack(spacing: 14) {
                 PosterImageView(url: item.posterURL, mediaType: item.mediaType, width: 54, height: 72)
-                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.smallCornerRadius))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
                 infoCol
                 Spacer()
                 bookmarkBtn
             }
-            .padding(12)
-            .background(Color(.secondarySystemGroupedBackground))
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius))
+            .padding(14)
+            .glassCard()
         }
         .buttonStyle(.plain)
     }
 
     private var infoCol: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(item.title).font(.subheadline).fontWeight(.semibold).lineLimit(2)
+        VStack(alignment: .leading, spacing: 5) {
+            Text(item.title)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
             Label(item.mediaType.displayName, systemImage: item.mediaType.icon)
-                .font(.caption2).foregroundStyle(.secondary)
+                .font(.caption2).foregroundStyle(Color.accentCyan)
             if item.rating > 0 {
-                HStack(spacing: 2) {
+                HStack(spacing: 3) {
                     Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow)
-                    Text(item.formattedRating).font(.caption2).foregroundStyle(.secondary)
+                    Text(item.formattedRating).font(.caption2).foregroundStyle(Color.subtitleGray)
                 }
             }
         }
@@ -289,8 +375,14 @@ struct SearchResultRow: View {
 
     private var bookmarkBtn: some View {
         Button { store.toggleWatchlist(item) } label: {
-            Image(systemName: store.isInWatchlist(item) ? "bookmark.fill" : "bookmark")
-                .foregroundStyle(Color.accentIndigo).font(.title3)
+            ZStack {
+                Circle()
+                    .fill(store.isInWatchlist(item) ? Color.accentIndigo.opacity(0.3) : Color.white.opacity(0.06))
+                    .frame(width: 36, height: 36)
+                Image(systemName: store.isInWatchlist(item) ? "bookmark.fill" : "bookmark")
+                    .font(.system(size: 14))
+                    .foregroundStyle(store.isInWatchlist(item) ? Color.accentCyan : Color.subtitleGray)
+            }
         }
     }
 }

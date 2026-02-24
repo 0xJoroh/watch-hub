@@ -5,123 +5,170 @@ struct HeroCarouselSection: View {
     @State private var currentIndex = 0
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 14) {
             TabView(selection: $currentIndex) {
-                ForEach(Array(items.prefix(5).enumerated()), id: \.element.id) { index, item in
+                ForEach(Array(items.prefix(5).enumerated()), id: \.element.id) { idx, item in
                     HeroCard(item: item)
-                        .tag(index)
+                        .tag(idx)
+                        .padding(.horizontal, 20)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 220)
+            .frame(height: 420)
 
-            PageIndicator(count: min(items.count, 5), current: currentIndex)
+            PillPageIndicator(count: min(items.count, 5), current: currentIndex)
         }
-        .padding(.horizontal, 4)
     }
 }
 
+// MARK: - Hero Card
 struct HeroCard: View {
     let item: MediaItem
 
     var body: some View {
         NavigationLink(destination: DetailScreen(item: item)) {
-            ZStack(alignment: .bottomLeading) {
+            ZStack(alignment: .bottom) {
                 heroBackground
-                heroOverlay
-                heroContent
+                gradientOverlay
+                cardContent
             }
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius))
-            .padding(.horizontal, 12)
+            .clipShape(RoundedRectangle(cornerRadius: 24))
+            .overlay(
+                RoundedRectangle(cornerRadius: 24)
+                    .stroke(Color.white.opacity(0.10), lineWidth: 0.8)
+            )
         }
         .buttonStyle(.plain)
     }
 
     private var heroBackground: some View {
         Group {
-            if let urlStr = item.backdropURL ?? item.posterURL, let imgURL = URL(string: urlStr) {
-                AsyncImage(url: imgURL) { phase in
-                    switch phase {
-                    case .success(let img): img.resizable().scaledToFill()
-                    default:
-                        LinearGradient(colors: gradientColors(for: item.mediaType),
-                                       startPoint: .topLeading, endPoint: .bottomTrailing)
+            let urlStr = item.backdropURL ?? item.posterURL
+            if let s = urlStr, let url = URL(string: s) {
+                AsyncImage(url: url) { phase in
+                    if case .success(let img) = phase {
+                        img.resizable().scaledToFill()
+                    } else {
+                        fallbackGradient
                     }
                 }
             } else {
-                LinearGradient(colors: gradientColors(for: item.mediaType),
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                fallbackGradient
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
     }
 
-    private var heroOverlay: some View {
+    private var fallbackGradient: some View {
         LinearGradient(
-            colors: [.clear, .black.opacity(0.6)],
-            startPoint: .top,
-            endPoint: .bottom
+            colors: gradientColors(for: item.mediaType),
+            startPoint: .topLeading, endPoint: .bottomTrailing
         )
     }
 
-    private var heroContent: some View {
-        VStack(alignment: .leading, spacing: 6) {
+    private var gradientOverlay: some View {
+        VStack(spacing: 0) {
             Spacer()
-            mediaTypeBadge
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0),
+                    .init(color: .black.opacity(0.55), location: 0.45),
+                    .init(color: .black.opacity(0.92), location: 1)
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: 260)
+        }
+    }
+
+    private var cardContent: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            typeBadgeRow
             Text(item.title)
-                .font(.title2).bold()
+                .font(.system(size: 26, weight: .black))
                 .foregroundStyle(.white)
-            genreAndDate
+                .lineLimit(2)
+            metaRow
+            watchNowButton
         }
-        .padding(20)
+        .padding(22)
     }
 
-    private var mediaTypeBadge: some View {
-        HStack(spacing: 4) {
-            Image(systemName: item.mediaType.icon)
-                .font(.caption2)
-            Text(item.mediaType.displayName.uppercased())
-                .font(.caption2).fontWeight(.bold)
-        }
-        .foregroundStyle(.white.opacity(0.9))
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(.ultraThinMaterial, in: Capsule())
-    }
-
-    private var genreAndDate: some View {
-        HStack {
-            Text(item.genres.prefix(2).joined(separator: " · "))
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.8))
+    private var typeBadgeRow: some View {
+        HStack(spacing: 6) {
+            Label(item.mediaType.displayName.uppercased(), systemImage: item.mediaType.icon)
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(.ultraThinMaterial, in: Capsule())
             Spacer()
-            if let days = item.daysUntilRelease {
-                Text("\(days)d left")
-                    .font(.caption).bold()
-                    .foregroundStyle(Color.accentCyan)
+            if item.rating > 0 {
+                HStack(spacing: 3) {
+                    Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow)
+                    Text(item.formattedRating).font(.caption2.weight(.bold)).foregroundStyle(.white)
+                }
+                .padding(.horizontal, 9).padding(.vertical, 5)
+                .background(.ultraThinMaterial, in: Capsule())
             }
         }
+    }
+
+    private var metaRow: some View {
+        HStack(spacing: 8) {
+            if !item.genres.isEmpty {
+                ForEach(item.genres.prefix(2), id: \.self) { g in
+                    Text(g)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Color.accentCyan)
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(Color.accentCyan.opacity(0.15), in: Capsule())
+                }
+            }
+            Spacer()
+            Text(item.releaseYear)
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.6))
+        }
+    }
+
+    private var watchNowButton: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "play.fill")
+            Text("View Details")
+                .font(.subheadline.weight(.bold))
+        }
+        .foregroundStyle(.black)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 11)
+        .background(LinearGradient.purpleCyan, in: Capsule())
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func gradientColors(for type: MediaType) -> [Color] {
         switch type {
-        case .movie: return [Color(red: 0.55, green: 0.22, blue: 0.68), Color(red: 0.25, green: 0.12, blue: 0.48)]
-        case .tvShow: return [Color(red: 0.12, green: 0.35, blue: 0.65), Color(red: 0.08, green: 0.18, blue: 0.42)]
-        case .anime: return [Color(red: 0.82, green: 0.25, blue: 0.42), Color(red: 0.48, green: 0.12, blue: 0.35)]
+        case .movie: return [Color(red: 0.45, green: 0.12, blue: 0.58), Color(red: 0.12, green: 0.06, blue: 0.28)]
+        case .tvShow: return [Color(red: 0.08, green: 0.25, blue: 0.55), Color(red: 0.04, green: 0.10, blue: 0.28)]
+        case .anime: return [Color(red: 0.72, green: 0.12, blue: 0.32), Color(red: 0.32, green: 0.05, blue: 0.20)]
         }
     }
 }
 
-struct PageIndicator: View {
+// MARK: - Pill Page Indicator
+struct PillPageIndicator: View {
     let count: Int
     let current: Int
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             ForEach(0..<count, id: \.self) { i in
-                Circle()
-                    .fill(i == current ? Color.accentIndigo : Color.gray.opacity(0.3))
-                    .frame(width: i == current ? 8 : 6, height: i == current ? 8 : 6)
-                    .animation(.easeInOut(duration: 0.2), value: current)
+                Capsule()
+                    .fill(i == current
+                          ? LinearGradient.purpleCyan
+                          : LinearGradient(colors: [Color.white.opacity(0.2)], startPoint: .top, endPoint: .bottom))
+                    .frame(width: i == current ? 22 : 6, height: 6)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: current)
             }
         }
     }

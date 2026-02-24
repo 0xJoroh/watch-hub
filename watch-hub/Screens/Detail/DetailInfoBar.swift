@@ -40,18 +40,19 @@ struct DetailInfoBar: View {
         VStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.caption)
-                .foregroundStyle(Color.accentIndigo)
+                .foregroundStyle(Color.accentCyan)
             Text(value)
-                .font(.caption.bold())
-                .foregroundStyle(.primary)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white)
                 .lineLimit(1)
             Text(label)
                 .font(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.subtitleGray)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(Color(.secondarySystemGroupedBackground))
+        .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius))
+        .overlay(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
     }
 }

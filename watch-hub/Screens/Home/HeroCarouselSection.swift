@@ -44,21 +44,22 @@ struct HeroCard: View {
     }
 
     private var heroBackground: some View {
-        Group {
-            let urlStr = item.posterURL ?? item.backdropURL
-            if let s = urlStr, let url = URL(string: s) {
-                AsyncImage(url: url) { phase in
-                    if case .success(let img) = phase {
-                        img.resizable().scaledToFill()
-                    } else {
-                        fallbackGradient
+        Color.clear.overlay(
+            Group {
+                let urlStr = item.posterURL ?? item.backdropURL
+                if let s = urlStr, let url = URL(string: s) {
+                    AsyncImage(url: url) { phase in
+                        if case .success(let img) = phase {
+                            img.resizable().scaledToFill()
+                        } else {
+                            fallbackGradient
+                        }
                     }
+                } else {
+                    fallbackGradient
                 }
-            } else {
-                fallbackGradient
             }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        )
         .clipped()
     }
 
